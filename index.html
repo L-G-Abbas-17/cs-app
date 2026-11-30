@@ -184,9 +184,7 @@ h1{flex:0 0 auto;font-size:clamp(15px,3.6vw,20px);line-height:1.1;letter-spacing
 <button class="menu-nav" id="exportAppBackup" type="button"><span class="menu-nav-icon">↓</span><span class="menu-nav-copy">Export application data<small>Save prayer and Hadith records</small></span><span class="menu-nav-arrow">›</span></button>
 <button class="menu-nav" id="importAppBackup" type="button"><span class="menu-nav-icon">↑</span><span class="menu-nav-copy">Import application data<small>Restore a previous JSON backup</small></span><span class="menu-nav-arrow">›</span></button>
 <input id="appBackupInput" type="file" accept=".json,application/json" hidden>
-<button class="menu-nav" id="importTimetablePdfs" type="button"><span class="menu-nav-icon">⇧</span><span class="menu-nav-copy">Import timetable PDFs<small>Add previously saved timetable files</small></span><span class="menu-nav-arrow">›</span></button>
-<input id="timetableImportInput" type="file" accept="application/pdf,.pdf" multiple hidden>
-<button class="menu-nav" id="exportTimetablePdfs" type="button"><span class="menu-nav-icon">⇩</span><span class="menu-nav-copy">Export timetable PDFs<small>Download saved timetable files</small></span><span class="menu-nav-arrow">›</span></button>
+
 <div class="menu-footer"><span>Data is saved on this device</span></div>
 <label class="file-label menu-upload menu-upload-icon-only" for="pdfFile" aria-label="Upload timetable PDF" title="Upload timetable PDF"><span class="upload-plus">＋</span></label>
 <input id="pdfFile" type="file" accept="application/pdf,.pdf">
@@ -243,9 +241,9 @@ function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.
 $("exportAppBackup").addEventListener("click",()=>{const payload={app:"Prayer Time",version:1,exportedAt:new Date().toISOString(),completions:getCompletions(),hadithHistory:hadithHistory(),hadithCurrent:readJson(HADITH_CURRENT_KEY,{}),hadithMeta:readJson(HADITH_META_KEY,{})};downloadBlob(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),"Prayer_Time_App_Backup_"+localDayKey()+".json");menuPanel.classList.remove("open");});
 $("importAppBackup").addEventListener("click",()=>$("appBackupInput").click());
 $("appBackupInput").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||typeof data!=="object"||(!data.completions&&!data.hadithHistory))throw new Error("This JSON does not look like a Prayer Time backup.");if(data.completions)localStorage.setItem(COMPLETION_KEY,JSON.stringify(data.completions));if(data.hadithHistory)localStorage.setItem(HADITH_HISTORY_KEY,JSON.stringify(data.hadithHistory));if(data.hadithCurrent)localStorage.setItem(HADITH_CURRENT_KEY,JSON.stringify(data.hadithCurrent));if(data.hadithMeta)localStorage.setItem(HADITH_META_KEY,JSON.stringify(data.hadithMeta));updatePerformance();renderCompletedPrayers();renderHadithHistory();updateHadithScore();if(activeRecords.length)render(activeRecords);alert("Backup imported successfully. Prayer and Hadith history restored.");}catch(err){alert("Backup import failed: "+err.message);}finally{e.target.value="";}});
-$("importTimetablePdfs").addEventListener("click",()=>$("timetableImportInput").click());
-$("timetableImportInput").addEventListener("change",async e=>{const files=[...(e.target.files||[])];if(!files.length)return;try{for(const file of files){const data=await file.arrayBuffer();await dbAction("readwrite","put",{name:file.name,data});}await refreshList();alert(files.length+" timetable PDF(s) imported successfully.");}catch(err){alert("PDF import failed: "+err.message);}finally{e.target.value="";}});
-$("exportTimetablePdfs").addEventListener("click",async()=>{try{const pdfs=await dbAction("readonly","all");if(!pdfs.length){alert("No saved timetable PDFs found.");return;}for(let i=0;i<pdfs.length;i++){downloadBlob(new Blob([pdfs[i].data],{type:"application/pdf"}),(pdfs[i].name||`Prayer_Timetable_${i+1}.pdf`));await new Promise(r=>setTimeout(r,250));}}catch(err){alert("PDF export failed: "+err.message);}});
+
+
+
 
 </script>
 <script>
