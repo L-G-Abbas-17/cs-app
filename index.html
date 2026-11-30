@@ -74,18 +74,55 @@ input[type=file]{display:none}.btn,.file-label{border:0;display:inline-flex;alig
 .hadith-screen.open{display:block}
 body.hadith-active #performancePanel,body.hadith-active #prayerPanel,body.hadith-active footer{display:none}
 
+
+/* Formal, restrained application menu */
+.menu-panel{width:min(360px,calc(100vw - 28px));padding:20px;border:1px solid #dfe7e1;border-radius:14px;background:#fff;backdrop-filter:none;box-shadow:0 16px 42px rgba(22,45,32,.16)}
+.menu-brand{gap:12px;padding:0 0 16px;margin-bottom:17px;border-bottom:1px solid #e7ece8}
+.menu-brand-icon{width:38px;height:38px;border-radius:10px;background:#176b4b;box-shadow:none;font-size:20px}
+.menu-brand .menu-title{font-size:16px;font-weight:800;letter-spacing:-.2px}
+.menu-subtitle{font-size:9px;letter-spacing:1.1px;font-weight:700;color:#78867e}
+.menu-group-label{margin:17px 2px 8px;color:#78867e;font-size:9px;font-weight:850;letter-spacing:1.15px}
+.menu-upload{margin:0 0 14px;padding:12px 13px;border-radius:10px;background:#176b4b;box-shadow:none}
+.upload-plus{width:28px;height:28px;border-radius:7px;background:#ffffff20}
+.menu-section-heading{font-size:11px;margin:0 2px 8px}
+.menu-section-caption{font-size:8px;letter-spacing:.7px}
+.saved-pdfs{max-height:190px;margin-bottom:14px}
+.saved-pdf-row{border-radius:9px;background:#fff}
+.saved-pdf .pdf-icon{border-radius:7px}
+.menu-nav{gap:11px;padding:10px 9px;margin:0 0 6px;border:1px solid #e7ece8;border-radius:9px;background:#fff;transition:background .15s,border-color .15s}
+.menu-nav:hover{background:#f6faf7;border-color:#cbdccf}
+.menu-nav-icon{width:30px;height:30px;border-radius:7px;background:#eef4ef;color:#315f46;font-size:15px}
+.menu-nav-copy{font-size:11px;font-weight:750}
+.menu-nav-copy small{font-size:9px;color:#78867e}
+.menu-nav-arrow{font-size:18px;color:#78867e}
+.menu-footer{margin-top:15px;padding-top:13px;border-top:1px solid #e7ece8;font-size:9px}
+.menu-close{border:1px solid #dfe7e1;background:#fff;color:#40584a;border-radius:7px;padding:7px 12px}
+@media(max-width:490px){.menu-panel{padding:17px}}
+
 </style>
 </head>
 <body>
 <main class="wrap">
-<header><button class="install-app-btn" id="installAppBtn" type="button" hidden>＋ Install app</button><div class="menu-wrap"><button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false">☰</button><div class="menu-panel" id="menuPanel"><div class="menu-main" id="menuMain"><div class="menu-brand"><div class="menu-brand-icon">☾</div><div><div class="menu-title">Prayer Time</div><div class="menu-subtitle">Timetable and data management</div></div></div><label class="file-label menu-upload" for="pdfFile"><span class="upload-plus">＋</span><span><strong>Upload prayer PDF</strong><small>Add a new timetable</small></span></label><input id="pdfFile" type="file" accept="application/pdf,.pdf"><select id="pdfSelect" aria-label="Choose a saved PDF"><option value="">No saved PDFs yet</option></select><div class="menu-section-heading"><span>Saved timetables</span><span class="menu-section-caption">On this device</span></div><div class="saved-pdfs" id="savedPdfList"><div class="saved-empty">No PDFs uploaded yet.</div></div><button class="menu-nav" id="openFileManager" type="button"><span class="menu-nav-icon">📁</span><span class="menu-nav-copy">File manager<small id="folderConnectionText">Connect or manage your app folder</small></span><span class="menu-nav-arrow">›</span></button>
-<button class="menu-nav" id="openCompleted" type="button"><span class="menu-nav-icon">▦</span><span class="menu-nav-copy">Prayer history<small>View completed and missed prayers</small></span><span class="menu-nav-arrow">›</span></button><div class="menu-section-heading"><span>Backup & transfer</span><span class="menu-section-caption">Save or restore your data</span></div>
-<button class="menu-nav" id="exportAppBackup" type="button"><span class="menu-nav-icon">⬇</span><span class="menu-nav-copy">Export app data<small>Prayer and Hadith history as JSON</small></span><span class="menu-nav-arrow">›</span></button>
-<button class="menu-nav" id="importAppBackup" type="button"><span class="menu-nav-icon">⬆</span><span class="menu-nav-copy">Import app data<small>Restore a JSON backup from your old app</small></span><span class="menu-nav-arrow">›</span></button>
+<header><button class="install-app-btn" id="installAppBtn" type="button" hidden>＋ Install app</button><div class="menu-wrap"><button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false">☰</button><div class="menu-panel" id="menuPanel"><div class="menu-main" id="menuMain">
+<div class="menu-brand"><div class="menu-brand-icon">☾</div><div><div class="menu-title">Prayer Time</div><div class="menu-subtitle">APPLICATION MENU</div></div></div>
+<div class="menu-group-label">TIMETABLE</div>
+<label class="file-label menu-upload" for="pdfFile"><span class="upload-plus">＋</span><span><strong>Upload timetable</strong><small>Import a prayer timetable PDF</small></span></label>
+<input id="pdfFile" type="file" accept="application/pdf,.pdf">
+<select id="pdfSelect" aria-label="Choose a saved PDF"><option value="">No saved PDFs yet</option></select>
+<div class="menu-section-heading"><span>Saved timetables</span><span class="menu-section-caption">LOCAL STORAGE</span></div>
+<div class="saved-pdfs" id="savedPdfList"><div class="saved-empty">No PDFs uploaded yet.</div></div>
+<div class="menu-group-label">PRAYER MANAGEMENT</div>
+<button class="menu-nav" id="openCompleted" type="button"><span class="menu-nav-icon">▦</span><span class="menu-nav-copy">Prayer history<small>Review completed and missed prayers</small></span><span class="menu-nav-arrow">›</span></button>
+<button class="menu-nav" id="openFileManager" type="button"><span class="menu-nav-icon">▤</span><span class="menu-nav-copy">File manager<small id="folderConnectionText">Connect or manage your app folder</small></span><span class="menu-nav-arrow">›</span></button>
+<div class="menu-group-label">BACKUP & DATA TRANSFER</div>
+<button class="menu-nav" id="exportAppBackup" type="button"><span class="menu-nav-icon">↓</span><span class="menu-nav-copy">Export application data<small>Save prayer and Hadith records</small></span><span class="menu-nav-arrow">›</span></button>
+<button class="menu-nav" id="importAppBackup" type="button"><span class="menu-nav-icon">↑</span><span class="menu-nav-copy">Import application data<small>Restore a previous JSON backup</small></span><span class="menu-nav-arrow">›</span></button>
 <input id="appBackupInput" type="file" accept=".json,application/json" hidden>
-<button class="menu-nav" id="importTimetablePdfs" type="button"><span class="menu-nav-icon">📄</span><span class="menu-nav-copy">Import timetable PDFs<small>Select your saved prayer timetable PDFs</small></span><span class="menu-nav-arrow">›</span></button>
+<button class="menu-nav" id="importTimetablePdfs" type="button"><span class="menu-nav-icon">⇧</span><span class="menu-nav-copy">Import timetable PDFs<small>Add previously saved timetable files</small></span><span class="menu-nav-arrow">›</span></button>
 <input id="timetableImportInput" type="file" accept="application/pdf,.pdf" multiple hidden>
-<button class="menu-nav" id="exportTimetablePdfs" type="button"><span class="menu-nav-icon">📥</span><span class="menu-nav-copy">Export timetable PDFs<small>Download saved PDFs from this app</small></span><span class="menu-nav-arrow">›</span></button><div class="menu-footer"><span>Changes are saved automatically</span><button class="menu-close" id="closeMenu" type="button">Close</button></div><button class="btn danger" id="deleteBtn" type="button" style="display:none">Delete selected</button><p id="fileName">Upload a PDF to get started.</p></div></div></div><div class="mark">☾</div><h1>Daily Prayer Times</h1><p class="subtitle">Your selected prayer timetable, with live prayer status</p></header>
+<button class="menu-nav" id="exportTimetablePdfs" type="button"><span class="menu-nav-icon">⇩</span><span class="menu-nav-copy">Export timetable PDFs<small>Download saved timetable files</small></span><span class="menu-nav-arrow">›</span></button>
+<div class="menu-footer"><span>Data is saved on this device</span><button class="menu-close" id="closeMenu" type="button">Close</button></div>
+<button class="btn danger" id="deleteBtn" type="button" style="display:none">Delete selected</button><p id="fileName">Upload a PDF to get started.</p></div></div></div><div class="mark">☾</div><h1>Daily Prayer Times</h1><p class="subtitle">Your selected prayer timetable, with live prayer status</p></header>
 <nav class="app-tabs" aria-label="Main sections">
   <button class="app-tab active" id="prayerTab" type="button" aria-current="page"><span>☾</span> Prayer</button>
   <button class="app-tab" id="hadithTab" type="button"><span>📖</span> Hadith</button>
