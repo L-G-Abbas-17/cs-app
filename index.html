@@ -100,7 +100,7 @@ body.hadith-active #performancePanel,body.hadith-active #prayerPanel,body.hadith
 @media(max-width:490px){.menu-panel{padding:17px}}
 
 /* Compact timetable upload control and prayer cards */
-.menu-upload-icon-only{width:36px;height:36px;min-height:36px;margin:12px auto 2px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#176b4b;box-shadow:none}
+.menu-upload-icon-only{width:36px;height:36px;min-height:36px;margin:12px 0 2px auto;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#176b4b;box-shadow:none}
 .menu-upload-icon-only .upload-plus{width:36px;height:36px;border-radius:50%;background:transparent;color:#fff;font-size:23px;line-height:1}
 .prayers{gap:7px}
 .prayer{min-height:68px;padding:9px 8px;border-radius:11px}
@@ -145,7 +145,7 @@ body.hadith-active #performancePanel,body.hadith-active #prayerPanel,body.hadith
 /* Header: menu, logo and app title aligned in one row */
 header{display:flex;align-items:center;text-align:left;margin:4px 0 10px;padding:0;min-height:38px}
 .menu-wrap{position:relative;left:auto;top:auto;transform:none;z-index:20;display:flex;align-items:center;gap:7px;width:100%;min-width:0}
-.menu-btn{order:3;flex:0 0 32px;width:32px;height:32px;margin-left:auto;border-radius:9px;font-size:16px}
+.menu-btn{order:3;flex:0 0 32px;width:32px;height:32px;margin-left:auto;border-radius:9px;font-size:16px;opacity:.58;transition:opacity .18s ease}.menu-btn:hover,.menu-btn[aria-expanded="true"]{opacity:.82}
 .menu-panel{position:absolute;left:auto;right:0;top:42px}
 .mark{order:1;flex:0 0 28px;width:28px;height:28px;margin:0;border-radius:8px;font-size:15px;box-shadow:none}
 .header-copy{order:2;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;flex-wrap:nowrap}
@@ -187,7 +187,7 @@ h1{flex:0 0 auto;font-size:clamp(15px,3.6vw,20px);line-height:1.1;letter-spacing
 <button class="menu-nav" id="importTimetablePdfs" type="button"><span class="menu-nav-icon">⇧</span><span class="menu-nav-copy">Import timetable PDFs<small>Add previously saved timetable files</small></span><span class="menu-nav-arrow">›</span></button>
 <input id="timetableImportInput" type="file" accept="application/pdf,.pdf" multiple hidden>
 <button class="menu-nav" id="exportTimetablePdfs" type="button"><span class="menu-nav-icon">⇩</span><span class="menu-nav-copy">Export timetable PDFs<small>Download saved timetable files</small></span><span class="menu-nav-arrow">›</span></button>
-<div class="menu-footer"><span>Data is saved on this device</span><button class="menu-close" id="closeMenu" type="button">Close</button></div>
+<div class="menu-footer"><span>Data is saved on this device</span></div>
 <label class="file-label menu-upload menu-upload-icon-only" for="pdfFile" aria-label="Upload timetable PDF" title="Upload timetable PDF"><span class="upload-plus">＋</span></label>
 <input id="pdfFile" type="file" accept="application/pdf,.pdf">
 <button class="btn danger" id="deleteBtn" type="button" style="display:none">Delete selected</button><p id="fileName">Upload a PDF to get started.</p></div></div></div></header>
@@ -252,8 +252,10 @@ $("exportTimetablePdfs").addEventListener("click",async()=>{try{const pdfs=await
 pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 const $=id=>document.getElementById(id), fileInput=$("pdfFile"), select=$("pdfSelect"), schedule=$("schedule"), statusEl=$("status");
 const menuBtn=$("menuBtn"),menuPanel=$("menuPanel");
-menuBtn.addEventListener("click",()=>{const open=menuPanel.classList.toggle("open");menuBtn.setAttribute("aria-expanded",String(open));if(open)renderCompletedPrayers();});
-$("closeMenu").addEventListener("click",()=>{menuPanel.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");});
+function syncMenuButton(){const open=menuPanel.classList.contains("open");menuBtn.textContent=open?"×":"☰";menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu");menuBtn.setAttribute("aria-expanded",String(open));}
+new MutationObserver(syncMenuButton).observe(menuPanel,{attributes:true,attributeFilter:["class"]});
+syncMenuButton();
+menuBtn.addEventListener("click",()=>{const open=menuPanel.classList.toggle("open");syncMenuButton();if(open)renderCompletedPrayers();});
 $("openCompleted").addEventListener("click",()=>{menuPanel.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");openHistory();});
 $("hadithTab").addEventListener("click",openHadith);
 $("prayerTab").addEventListener("click",closeHadith);
