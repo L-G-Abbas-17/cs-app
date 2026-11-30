@@ -99,6 +99,18 @@ body.hadith-active #performancePanel,body.hadith-active #prayerPanel,body.hadith
 .menu-close{border:1px solid #dfe7e1;background:#fff;color:#40584a;border-radius:7px;padding:7px 12px}
 @media(max-width:490px){.menu-panel{padding:17px}}
 
+/* Compact timetable upload control and prayer cards */
+.menu-upload-icon-only{width:36px;height:36px;min-height:36px;margin:12px auto 2px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#176b4b;box-shadow:none}
+.menu-upload-icon-only .upload-plus{width:36px;height:36px;border-radius:50%;background:transparent;color:#fff;font-size:23px;line-height:1}
+.prayers{gap:7px}
+.prayer{min-height:68px;padding:9px 8px;border-radius:11px}
+.prayer .name{font-size:10px;margin-bottom:5px}
+.prayer .time{font-size:clamp(14px,2.8vw,17px)}
+.prayer.active{padding:8px 7px;transform:none;box-shadow:0 4px 12px rgba(11,104,69,.16)}
+.prayer.active .time{font-size:clamp(16px,3vw,19px)}
+.prayer.active::after{margin-top:6px;padding:3px 6px;font-size:8px}
+.prayer-action{margin-top:7px;padding:5px 6px;font-size:9px;border-radius:7px;line-height:1.25}
+
 </style>
 </head>
 <body>
@@ -106,8 +118,6 @@ body.hadith-active #performancePanel,body.hadith-active #prayerPanel,body.hadith
 <header><button class="install-app-btn" id="installAppBtn" type="button" hidden>＋ Install app</button><div class="menu-wrap"><button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false">☰</button><div class="menu-panel" id="menuPanel"><div class="menu-main" id="menuMain">
 <div class="menu-brand"><div class="menu-brand-icon">☾</div><div><div class="menu-title">Prayer Time</div><div class="menu-subtitle">APPLICATION MENU</div></div></div>
 <div class="menu-group-label">TIMETABLE</div>
-<label class="file-label menu-upload" for="pdfFile"><span class="upload-plus">＋</span><span><strong>Upload timetable</strong><small>Import a prayer timetable PDF</small></span></label>
-<input id="pdfFile" type="file" accept="application/pdf,.pdf">
 <select id="pdfSelect" aria-label="Choose a saved PDF"><option value="">No saved PDFs yet</option></select>
 <div class="menu-section-heading"><span>Saved timetables</span><span class="menu-section-caption">LOCAL STORAGE</span></div>
 <div class="saved-pdfs" id="savedPdfList"><div class="saved-empty">No PDFs uploaded yet.</div></div>
@@ -122,6 +132,8 @@ body.hadith-active #performancePanel,body.hadith-active #prayerPanel,body.hadith
 <input id="timetableImportInput" type="file" accept="application/pdf,.pdf" multiple hidden>
 <button class="menu-nav" id="exportTimetablePdfs" type="button"><span class="menu-nav-icon">⇩</span><span class="menu-nav-copy">Export timetable PDFs<small>Download saved timetable files</small></span><span class="menu-nav-arrow">›</span></button>
 <div class="menu-footer"><span>Data is saved on this device</span><button class="menu-close" id="closeMenu" type="button">Close</button></div>
+<label class="file-label menu-upload menu-upload-icon-only" for="pdfFile" aria-label="Upload timetable PDF" title="Upload timetable PDF"><span class="upload-plus">＋</span></label>
+<input id="pdfFile" type="file" accept="application/pdf,.pdf">
 <button class="btn danger" id="deleteBtn" type="button" style="display:none">Delete selected</button><p id="fileName">Upload a PDF to get started.</p></div></div></div><div class="mark">☾</div><h1>Daily Prayer Times</h1><p class="subtitle">Your selected prayer timetable, with live prayer status</p></header>
 <nav class="app-tabs" aria-label="Main sections">
   <button class="app-tab active" id="prayerTab" type="button" aria-current="page"><span>☾</span> Prayer</button>
