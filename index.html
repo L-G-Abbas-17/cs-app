@@ -140,6 +140,30 @@ body.hadith-active #performancePanel,body.hadith-active #prayerPanel,body.hadith
   .performance-panel .section-head h2{font-size:13px}
   .performance-stat{min-width:52px;padding:6px}
 }
+
+
+/* Compact top header and main navigation */
+header{display:flex;align-items:center;gap:9px;text-align:left;margin:4px 0 12px;padding:0 0 0 51px;min-height:42px}
+.menu-wrap{left:0;top:50%;transform:translateY(-50%)}
+.menu-btn{width:36px;height:36px;border-radius:10px;font-size:18px}
+.mark{flex:0 0 34px;width:34px;height:34px;margin:0;border-radius:10px;font-size:18px;box-shadow:none}
+.header-copy{min-width:0;display:flex;align-items:baseline;gap:8px;flex-wrap:nowrap}
+h1{flex:0 0 auto;font-size:clamp(17px,3.8vw,22px);line-height:1.1;letter-spacing:-.5px;margin:0;white-space:nowrap}
+.subtitle{min-width:0;font-size:clamp(8px,1.9vw,10px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-tabs{gap:5px;padding:3px;margin:0 0 10px;border-radius:10px}
+.app-tab{gap:5px;padding:7px 9px;border-radius:8px;font-size:11px}
+.app-tab span{font-size:13px}
+@media(max-width:490px){
+  header{gap:7px;padding-left:43px;min-height:36px;margin:2px 0 10px}
+  .menu-btn{width:34px;height:34px}
+  .mark{flex-basis:29px;width:29px;height:29px;font-size:16px;border-radius:8px}
+  .header-copy{gap:5px}
+  h1{font-size:16px}
+  .subtitle{font-size:8px;max-width:36vw}
+  .app-tabs{margin-bottom:9px}
+  .app-tab{padding:6px 7px;font-size:10px}
+  .app-tab span{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -163,7 +187,7 @@ body.hadith-active #performancePanel,body.hadith-active #prayerPanel,body.hadith
 <div class="menu-footer"><span>Data is saved on this device</span><button class="menu-close" id="closeMenu" type="button">Close</button></div>
 <label class="file-label menu-upload menu-upload-icon-only" for="pdfFile" aria-label="Upload timetable PDF" title="Upload timetable PDF"><span class="upload-plus">＋</span></label>
 <input id="pdfFile" type="file" accept="application/pdf,.pdf">
-<button class="btn danger" id="deleteBtn" type="button" style="display:none">Delete selected</button><p id="fileName">Upload a PDF to get started.</p></div></div></div><div class="mark">☾</div><h1>Daily Prayer Times</h1><p class="subtitle">Your selected prayer timetable, with live prayer status</p></header>
+<button class="btn danger" id="deleteBtn" type="button" style="display:none">Delete selected</button><p id="fileName">Upload a PDF to get started.</p></div></div></div><div class="mark">☾</div><div class="header-copy"><h1>Daily Prayer Times</h1><p class="subtitle">Your selected prayer timetable, with live prayer status</p></div></header>
 <nav class="app-tabs" aria-label="Main sections">
   <button class="app-tab active" id="prayerTab" type="button" aria-current="page"><span>☾</span> Prayer</button>
   <button class="app-tab" id="hadithTab" type="button"><span>📖</span> Hadith</button>
