@@ -142,33 +142,36 @@ body.hadith-active #performancePanel,body.hadith-active #prayerPanel,body.hadith
 }
 
 
-/* Compact top header and main navigation */
-header{display:flex;align-items:center;gap:9px;text-align:left;margin:4px 0 12px;padding:0 0 0 51px;min-height:42px}
-.menu-wrap{left:0;top:50%;transform:translateY(-50%)}
-.menu-btn{width:36px;height:36px;border-radius:10px;font-size:18px}
-.mark{flex:0 0 34px;width:34px;height:34px;margin:0;border-radius:10px;font-size:18px;box-shadow:none}
-.header-copy{min-width:0;display:flex;align-items:baseline;gap:8px;flex-wrap:nowrap}
-h1{flex:0 0 auto;font-size:clamp(17px,3.8vw,22px);line-height:1.1;letter-spacing:-.5px;margin:0;white-space:nowrap}
-.subtitle{min-width:0;font-size:clamp(8px,1.9vw,10px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.app-tabs{gap:5px;padding:3px;margin:0 0 10px;border-radius:10px}
-.app-tab{gap:5px;padding:7px 9px;border-radius:8px;font-size:11px}
-.app-tab span{font-size:13px}
+/* Header: menu, logo and app title aligned in one row */
+header{display:flex;align-items:center;text-align:left;margin:4px 0 10px;padding:0;min-height:38px}
+.menu-wrap{position:relative;left:auto;top:auto;transform:none;z-index:20;display:flex;align-items:center;gap:7px;width:100%;min-width:0}
+.menu-btn{flex:0 0 32px;width:32px;height:32px;border-radius:9px;font-size:16px}
+.menu-panel{position:absolute;left:0;top:42px}
+.mark{flex:0 0 28px;width:28px;height:28px;margin:0;border-radius:8px;font-size:15px;box-shadow:none}
+.header-copy{min-width:0;display:flex;align-items:baseline;gap:5px;flex-wrap:nowrap}
+h1{flex:0 0 auto;font-size:clamp(15px,3.6vw,20px);line-height:1.1;letter-spacing:-.45px;margin:0;white-space:nowrap}
+.subtitle{min-width:0;font-size:clamp(8px,1.8vw,10px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-tabs{gap:4px;padding:2px;margin:0 0 9px;border-radius:9px}
+.app-tab{gap:4px;padding:5px 7px;border-radius:7px;font-size:9px}
+.app-tab span{font-size:11px}
 @media(max-width:490px){
-  header{gap:7px;padding-left:43px;min-height:36px;margin:2px 0 10px}
-  .menu-btn{width:34px;height:34px}
-  .mark{flex-basis:29px;width:29px;height:29px;font-size:16px;border-radius:8px}
-  .header-copy{gap:5px}
-  h1{font-size:16px}
-  .subtitle{font-size:8px;max-width:36vw}
-  .app-tabs{margin-bottom:9px}
-  .app-tab{padding:6px 7px;font-size:10px}
-  .app-tab span{font-size:12px}
+  header{min-height:34px;margin:2px 0 8px}
+  .menu-wrap{gap:5px}
+  .menu-btn{flex-basis:29px;width:29px;height:29px;font-size:15px}
+  .mark{flex-basis:25px;width:25px;height:25px;font-size:14px}
+  .header-copy{gap:4px}
+  h1{font-size:14px}
+  .subtitle{font-size:7px;max-width:31vw}
+  .menu-panel{top:38px}
+  .app-tabs{margin-bottom:8px}
+  .app-tab{padding:4px 6px;font-size:9px}
+  .app-tab span{font-size:10px}
 }
 </style>
 </head>
 <body>
 <main class="wrap">
-<header><button class="install-app-btn" id="installAppBtn" type="button" hidden>＋ Install app</button><div class="menu-wrap"><button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false">☰</button><div class="menu-panel" id="menuPanel"><div class="menu-main" id="menuMain">
+<header><button class="install-app-btn" id="installAppBtn" type="button" hidden>＋ Install app</button><div class="menu-wrap"><button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false">☰</button><div class="mark">☾</div><div class="header-copy"><h1>Daily Prayer Times</h1><p class="subtitle">Your selected prayer timetable, with live prayer status</p></div><div class="menu-panel" id="menuPanel"><div class="menu-main" id="menuMain">
 <div class="menu-brand"><div class="menu-brand-icon">☾</div><div><div class="menu-title">Prayer Time</div><div class="menu-subtitle">APPLICATION MENU</div></div></div>
 <div class="menu-group-label">TIMETABLE</div>
 <select id="pdfSelect" aria-label="Choose a saved PDF"><option value="">No saved PDFs yet</option></select>
@@ -187,7 +190,7 @@ h1{flex:0 0 auto;font-size:clamp(17px,3.8vw,22px);line-height:1.1;letter-spacing
 <div class="menu-footer"><span>Data is saved on this device</span><button class="menu-close" id="closeMenu" type="button">Close</button></div>
 <label class="file-label menu-upload menu-upload-icon-only" for="pdfFile" aria-label="Upload timetable PDF" title="Upload timetable PDF"><span class="upload-plus">＋</span></label>
 <input id="pdfFile" type="file" accept="application/pdf,.pdf">
-<button class="btn danger" id="deleteBtn" type="button" style="display:none">Delete selected</button><p id="fileName">Upload a PDF to get started.</p></div></div></div><div class="mark">☾</div><div class="header-copy"><h1>Daily Prayer Times</h1><p class="subtitle">Your selected prayer timetable, with live prayer status</p></div></header>
+<button class="btn danger" id="deleteBtn" type="button" style="display:none">Delete selected</button><p id="fileName">Upload a PDF to get started.</p></div></div></div></header>
 <nav class="app-tabs" aria-label="Main sections">
   <button class="app-tab active" id="prayerTab" type="button" aria-current="page"><span>☾</span> Prayer</button>
   <button class="app-tab" id="hadithTab" type="button"><span>📖</span> Hadith</button>
