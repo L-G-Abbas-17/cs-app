@@ -179,6 +179,8 @@ h1{flex:0 0 auto;font-size:clamp(15px,3.6vw,20px);line-height:1.1;letter-spacing
 <div class="menu-group-label">PRAYER MANAGEMENT</div>
 <button class="menu-nav" id="openCompleted" type="button"><span class="menu-nav-icon">▦</span><span class="menu-nav-copy">Prayer history<small>Review completed and missed prayers</small></span><span class="menu-nav-arrow">›</span></button>
 <button class="menu-nav" id="openFileManager" type="button"><span class="menu-nav-icon">▤</span><span class="menu-nav-copy">File manager<small id="folderConnectionText">Connect or manage your app folder</small></span><span class="menu-nav-arrow">›</span></button>
+<div class="menu-group-label">NOTIFICATIONS</div>
+<label class="menu-nav" style="display:flex;align-items:center;cursor:pointer" for="prayerNotificationsToggle"><span class="menu-nav-icon">🔔</span><span class="menu-nav-copy" style="flex:1">Prayer time alerts<small id="notificationStatus">Get alerts when prayer time starts</small></span><input id="prayerNotificationsToggle" type="checkbox" style="width:18px;height:18px;accent-color:#176b4b"></label>
 <div class="menu-group-label">BACKUP & DATA TRANSFER</div>
 <button class="menu-nav" id="exportAppBackup" type="button"><span class="menu-nav-icon">↓</span><span class="menu-nav-copy">Export application data<small>Save prayer and Hadith records</small></span><span class="menu-nav-arrow">›</span></button>
 <button class="menu-nav" id="importAppBackup" type="button"><span class="menu-nav-icon">↑</span><span class="menu-nav-copy">Import application data<small>Restore a previous JSON backup</small></span><span class="menu-nav-arrow">›</span></button>
@@ -499,6 +501,37 @@ updatePerformance();
 refreshList().catch(e=>{schedule.className="message error";schedule.textContent="Could not open local PDF storage: "+e.message;});
 // Refresh the highlighted prayer automatically as the device clock moves.
 setInterval(()=>{if(activeRecords.length){render(activeRecords);updateCountdowns();updatePerformance();}},1000);
+let prayerNotificationsEnabled=localStorage.getItem("prayerNotificationsEnabled")==="true";
+const prayerNotificationsToggle=$("prayerNotificationsToggle"),notificationStatus=$("notificationStatus");
+prayerNotificationsToggle.checked=prayerNotificationsEnabled;
+function updateNotificationStatus(){
+  if(!("Notification" in window)){notificationStatus.textContent="This browser does not support notifications";prayerNotificationsToggle.disabled=true;return;}
+  notificationStatus.textContent=prayerNotificationsEnabled?(Notification.permission==="granted"?"Prayer alerts are enabled":"Allow notification permission"):"Get alerts when prayer time starts";
+}
+updateNotificationStatus();
+prayerNotificationsToggle.addEventListener("change",async()=>{
+  if(prayerNotificationsToggle.checked){
+    if(!("Notification" in window)){prayerNotificationsToggle.checked=false;return;}
+    const permission=Notification.permission==="granted"?"granted":await Notification.requestPermission();
+    if(permission!=="granted"){prayerNotificationsToggle.checked=false;prayerNotificationsEnabled=false;localStorage.setItem("prayerNotificationsEnabled","false");updateNotificationStatus();alert("Notifications allow pannunga machan. Browser site settings-la permission enable pannalaam.");return;}
+    prayerNotificationsEnabled=true;
+  }else prayerNotificationsEnabled=false;
+  localStorage.setItem("prayerNotificationsEnabled",String(prayerNotificationsEnabled));updateNotificationStatus();
+});
+function checkPrayerTimeNotifications(){
+  if(!prayerNotificationsEnabled||Notification.permission!=="granted"||!activeRecords.length)return;
+  const now=new Date(),{events}=getTimeline(activeRecords,now);
+  const due=events.find(e=>now.getTime()>=e.at.getTime()&&now.getTime()-e.at.getTime()<12000);
+  if(!due)return;
+  const key="prayerAlertSent:"+due.name+":"+due.at.getFullYear()+"-"+(due.at.getMonth()+1)+"-"+due.at.getDate();
+  if(localStorage.getItem(key)==="true")return;
+  localStorage.setItem(key,"true");
+  const options={body:due.name+" time has started ("+due.time+").",icon:"./icon-192.png",tag:key};
+  if("serviceWorker" in navigator){navigator.serviceWorker.ready.then(reg=>reg.showNotification("It's time for "+due.name,options)).catch(()=>new Notification("It's time for "+due.name,options));}
+  else new Notification("It's time for "+due.name,options);
+}
+
+setInterval(checkPrayerTimeNotifications,1000);
 
 // File System Access integration. Folder handle is persisted in its own IndexedDB database.
 const FS_DB="PrayerTimeFolderAccess",FS_STORE="handles";let prayerRootHandle=null,fmCurrentHandle=null,fmPath=[];
