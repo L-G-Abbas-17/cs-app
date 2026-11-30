@@ -167,6 +167,39 @@ h1{flex:0 0 auto;font-size:clamp(15px,3.6vw,20px);line-height:1.1;letter-spacing
   .app-tab{padding:4px 6px;font-size:9px}
   .app-tab span{font-size:10px}
 }
+
+/* Prayer performance: compact, balanced layout */
+.performance-panel{
+  padding:10px 12px!important;
+  margin-bottom:9px!important;
+  border-radius:13px!important;
+}
+.performance-panel .section-head{
+  margin-bottom:7px!important;
+  align-items:center;
+}
+.performance-panel .section-head h2{font-size:13px!important;line-height:1.2}
+.performance-panel .hint{font-size:8px!important;line-height:1.25}
+.performance-panel .pill{font-size:7px!important;padding:4px 6px!important;white-space:nowrap}
+.performance-panel .performance-score-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.performance-panel .performance-score{font-size:23px!important;line-height:1.05}
+.performance-panel .performance-caption{font-size:8px!important}
+.performance-panel .performance-stats{gap:5px!important;flex:0 0 auto}
+.performance-panel .performance-stat{
+  min-width:0!important;padding:5px 8px!important;border-radius:8px!important;
+}
+.performance-panel .performance-stat strong{font-size:14px!important;line-height:1.1}
+.performance-panel .performance-stat span{font-size:8px!important}
+.performance-panel .performance-track{height:5px!important;margin-top:7px!important}
+@media(max-width:360px){
+  .performance-panel{padding:9px 10px!important}
+  .performance-panel .performance-score{font-size:21px!important}
+  .performance-panel .performance-stat{padding:5px 6px!important}
+  .performance-panel .section-head h2{font-size:12px!important}
+}
+
 </style>
 </head>
 <body>
