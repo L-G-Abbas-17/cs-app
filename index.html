@@ -256,7 +256,7 @@ const menuBtn=$("menuBtn"),menuPanel=$("menuPanel");
 function syncMenuButton(){const open=menuPanel.classList.contains("open");menuBtn.textContent=open?"×":"☰";menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu");menuBtn.setAttribute("aria-expanded",String(open));}
 new MutationObserver(syncMenuButton).observe(menuPanel,{attributes:true,attributeFilter:["class"]});
 syncMenuButton();
-menuBtn.addEventListener("click",()=>{const open=menuPanel.classList.toggle("open");syncMenuButton();if(open)renderCompletedPrayers();});
+menuBtn.addEventListener("click",()=>{const open=menuPanel.classList.toggle("open");syncMenuButton();});
 $("openCompleted").addEventListener("click",()=>{menuPanel.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");openHistory();});
 function openSavedTimetables(){menuPanel.classList.remove("open");syncMenuButton();$("savedTimetablesScreen").classList.add("open");$("savedTimetablesScreen").setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}
 function closeSavedTimetables(){$("savedTimetablesScreen").classList.remove("open");$("savedTimetablesScreen").setAttribute("aria-hidden","true");document.body.style.overflow="";}
