@@ -631,8 +631,17 @@ function updateTabIndicators(){
  const day=localDayKey(),history=hadithHistory(),hadithPending=!history[day]?.readAt;
  const q=quranTracker(),today=new Date(day+"T00:00:00"),monthStart=new Date(today.getFullYear(),today.getMonth(),1),target=Math.min(30,Math.floor((today-monthStart)/86400000)+1);
  const quranPending=!q.completed[target];
- const prayerNames=["Fajr","Dhuhr","Asr","Maghrib","Isha"],prayerPending=prayerNames.some(name=>!isCompleted(day,name));
+ let currentPrayer=null;
+ if(activeRecords.length){
+  const now=new Date(),timeline=getTimeline(activeRecords,now);
+  const active=timeline.windows.find(w=>w.start<=now&&now<w.end);
+  if(active&&["Fajr","Dhuhr","Asr","Maghrib","Isha"].includes(active.name))currentPrayer=active.name;
+ }
+ const prayerPending=!!currentPrayer&&!isCompleted(day,currentPrayer);
  [["prayerTab",prayerPending],["hadithTab",hadithPending],["quranTab",quranPending]].forEach(([id,pending])=>{const tab=$(id);if(tab){tab.classList.toggle("has-pending",pending);tab.setAttribute("aria-label",tab.textContent.trim()+(pending?" · pending":" · complete"));}});
+ if("setAppBadge" in navigator&&"clearAppBadge" in navigator){
+  (prayerPending?navigator.setAppBadge(1):navigator.clearAppBadge()).catch(()=>{});
+ }
 }
 let tabSwipeDirection=0;
 function setMainTab(tab){
