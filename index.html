@@ -445,39 +445,41 @@ function localDayKey(date=new Date()){return `${date.getFullYear()}-${String(dat
 function readJson(key,fallback){try{return JSON.parse(localStorage.getItem(key)||"")||fallback;}catch{return fallback;}}
 function saveJson(key,value){localStorage.setItem(key,JSON.stringify(value));}
 function hadithHistory(){return readJson(HADITH_HISTORY_KEY,{});}
-function extractMcpResult(payload){
- const result=payload?.result||payload;
- if(result?.isError)throw new Error(result.content?.map(x=>x.text||"").join(" ")||"TamilQuranHadith returned an error.");
- const textPart=result?.content?.find?.(x=>x.type==="text")?.text;
- if(textPart){try{return JSON.parse(textPart);}catch{return {text:textPart};}}
- return result?.structuredContent||result;
+async function fetchHadithEdition(edition,number){
+ const base="https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/"+edition+"/"+number;
+ let lastError;
+ for(const suffix of [".min.json",".json"]){
+  try{
+   const response=await fetch(base+suffix,{headers:{Accept:"application/json"},cache:"force-cache"});
+   if(!response.ok)throw new Error(edition+" "+number+" returned HTTP "+response.status);
+   return await response.json();
+  }catch(err){lastError=err;}
+ }
+ throw lastError||new Error("Hadith source unavailable.");
 }
-async function tamilQuranMcp(method,params={}){
- const endpoint="https://tamililquran.com/mcp";
- const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/call",params:{name:method,arguments:params}}),cache:"no-store"});
- const raw=await res.text();if(!res.ok)throw new Error("TamilQuranHadith server response "+res.status+": "+raw.slice(0,180));
- if(!raw.trim())throw new Error("TamilQuranHadith returned an empty response.");
- let reply;
- if(raw.startsWith("event:")||raw.includes("\ndata:")){const data=raw.split("\n").filter(x=>x.startsWith("data:")).map(x=>x.slice(5).trim()).filter(Boolean).pop();if(!data)throw new Error("TamilQuranHadith response format invalid.");reply=JSON.parse(data);}else reply=JSON.parse(raw);
- if(reply.error)throw new Error(reply.error.message||"TamilQuranHadith request failed.");
- return extractMcpResult(reply);
+function unwrapHadithEdition(payload){
+ if(payload?.hadith&&typeof payload.hadith==="object")return payload.hadith;
+ if(payload?.data?.hadith&&typeof payload.data.hadith==="object")return payload.data.hadith;
+ if(payload?.data&&typeof payload.data==="object")return payload.data;
+ if(Array.isArray(payload?.hadiths))return payload.hadiths[0]||{};
+ if(Array.isArray(payload?.data))return payload.data[0]||{};
+ return payload||{};
 }
-function fieldFrom(obj,keys){for(const key of keys){const v=obj?.[key];if(typeof v==="string"&&v.trim())return v.trim();}return "";}
-function normalizeTamilQuranHadith(raw,number){
- const d=raw?.hadith||raw?.data?.hadith||raw?.data||raw?.result||raw;
- const arabic=fieldFrom(d,["arabic","arabic_text","text_ar","hadith_arabic","matn_arabic","arabic_matn"]);
- const tamil=fieldFrom(d,["tamil","tamil_text","text_ta","hadith_tamil","translation_tamil","tamil_translation","translation_ta","text"]);
- const grade=fieldFrom(d,["grade","grading","status"]);
- const ref=d?.number||d?.hadith_number||d?.hadith_no||d?.reference||number;
- if(!arabic||!tamil)throw new Error("Response fields missing Arabic/Tamil. Returned keys: "+Object.keys(d||{}).join(", "));
- return {id:"tamililquran-bukhari-"+ref,book:"Sahih al-Bukhari",number:String(ref),grade,arabic,tamil,sourceUrl:d?.url||d?.link||("https://tamililquran.com/index.php?section=hadith"),sourceName:"TamilQuranHadith",fetchedFrom:"tamililquran-online"};
+function normalizeFawazHadith(arPayload,taPayload,number){
+ const ar=unwrapHadithEdition(arPayload),ta=unwrapHadithEdition(taPayload);
+ const arabic=String(ar.text||ar.arabic||ar.hadith||"").trim();
+ const tamil=String(ta.text||ta.tamil||ta.hadith||"").trim();
+ if(!arabic||!tamil)throw new Error("Arabic/Tamil text missing for Bukhari "+number+". API fields: Arabic ["+Object.keys(ar).join(", ")+"] Tamil ["+Object.keys(ta).join(", ")+"]");
+ const grade=ar.grades||ar.grade||"Sahih";
+ const gradeText=Array.isArray(grade)?grade.map(g=>g.grade||g.name||"").filter(Boolean).join(", "):typeof grade==="object"?(grade.label||grade.grade||"Sahih"):String(grade);
+ return {id:"fawaz-bukhari-"+number,book:"Sahih al-Bukhari",number:String(ar.hadithnumber||ta.hadithnumber||number),grade:gradeText,arabic,tamil,sourceUrl:"https://fawazahmed0.github.io/hadiths/data.html?edition=tam-bukhari&type=single&num="+number,sourceName:"Fawaz Ahmed Hadith API",fetchedFrom:"fawaz-arabic-tamil"};
 }
 async function fetchDailyHadith(){
  const start=new Date("2020-01-01T00:00:00"),today=new Date(localDayKey()+"T00:00:00");
  const dayIndex=Math.max(0,Math.floor((today-start)/86400000));
  const number=(dayIndex%7563)+1;
- const raw=await tamilQuranMcp("get_hadith",{collection:"bukhari",hadith_number:number,include_arabic:true});
- return normalizeTamilQuranHadith(raw,number);
+ const [arabic,tamil]=await Promise.all([fetchHadithEdition("ara-bukhari",number),fetchHadithEdition("tam-bukhari",number)]);
+ return normalizeFawazHadith(arabic,tamil,number);
 }
 function updateHadithScore(){const history=hadithHistory(),meta=readJson(HADITH_META_KEY,{}),keys=Object.keys(history).sort();if(!meta.firstDate&&keys.length){meta.firstDate=keys[0];saveJson(HADITH_META_KEY,meta);}const first=meta.firstDate||localDayKey();const start=new Date(first+"T00:00:00"),today=new Date();today.setHours(0,0,0,0);const total=Math.max(1,Math.floor((today-start)/86400000)+1);const read=keys.filter(k=>history[k]?.readAt).length;const score=Math.round(read/total*100);$("hadithScore").textContent=score+"%";$("hadithReadDays").textContent=read;$("hadithTotalDays").textContent=total;}
 function renderHadithHistory(){const host=$("hadithHistoryList"),history=hadithHistory(),entries=Object.keys(history).sort().reverse();host.innerHTML="";if(!entries.length){host.innerHTML='<div class="hadith-empty">Your daily Hadith reading history will appear here.</div>';return;}entries.forEach(day=>{const item=history[day],row=document.createElement("div");row.className="hadith-history-row";const copy=document.createElement("div");copy.className="hadith-history-copy";const title=document.createElement("strong");title.textContent=item.hadith?.book?`${item.hadith.book}${item.hadith.number?" · No. "+item.hadith.number:""}`:"Daily Hadith";const small=document.createElement("small");small.textContent=new Date(day+"T00:00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"});copy.append(title,small);const state=document.createElement("span");state.className="hadith-read-state"+(item.readAt?"":" unread");state.textContent=item.readAt?"✓ Read":"Not read";row.append(copy,state);host.append(row);});}
@@ -496,15 +498,15 @@ function renderDailyHadith(hadith,dayKey){
 }
 async function loadDailyHadith(){
  const dayKey=localDayKey(),history=hadithHistory(),cached=readJson(HADITH_CURRENT_KEY,{});
- if(cached.date===dayKey&&cached.hadith?.fetchedFrom==="tamililquran-online"){renderDailyHadith(cached.hadith,dayKey);renderHadithHistory();updateHadithScore();return;}
- $("dailyHadithCard").innerHTML='<div class="hadith-loading">TamilQuranHadith-la irundhu Arabic + Tamil Hadith load aagudhu…</div>';
+ if(cached.date===dayKey&&cached.hadith?.fetchedFrom==="fawaz-arabic-tamil"){renderDailyHadith(cached.hadith,dayKey);renderHadithHistory();updateHadithScore();return;}
+ $("dailyHadithCard").innerHTML='<div class="hadith-loading">Sahih al-Bukhari Arabic + Tamil Hadith online-la load aagudhu…</div>';
  try{
   const hadith=await fetchDailyHadith();
   history[dayKey]=history[dayKey]||{};history[dayKey].hadith=hadith;saveJson(HADITH_HISTORY_KEY,history);saveJson(HADITH_CURRENT_KEY,{date:dayKey,hadith});
   renderDailyHadith(hadith,dayKey);
  }catch(err){
   console.error("TamilQuranHadith online load failed",err);
-  $("dailyHadithCard").innerHTML='<div class="hadith-loading">Online Arabic + Tamil Hadith load aagala. Internet connection check pannitu Retry press pannunga.</div>';
+  $("dailyHadithCard").innerHTML='<div class="hadith-loading">Arabic + Tamil Hadith source-la irundhu load aagala. Retry press pannunga.</div>';
   const retry=document.createElement("button");retry.className="hadith-read-btn";retry.textContent="Retry";retry.addEventListener("click",()=>{localStorage.removeItem(HADITH_CURRENT_KEY);loadDailyHadith();});$("dailyHadithCard").append(retry);
  }
  renderHadithHistory();updateHadithScore();
