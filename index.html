@@ -492,13 +492,18 @@ async function extractHadithCorpus(file){
  // First support the Arabic + Tamil book layout: each Hadith card ends with a Tamil grade label and its Hadith number.
  for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
   const page=await pdf.getPage(pageNo),content=await page.getTextContent();
+  // Keep PDF.js text chunks close to their original order. Some Tamil fonts split
+  // words into separate glyph runs, so the grade matcher below tolerates spaces.
   const pageText=content.items.map(x=>x.str).join(" ").replace(/[\u200e\u200f\u202a-\u202e]/g," ");
-  const grades=[...pageText.matchAll(/ஹதீஸ்\s*தரம்\s*:\s*ஸஹீஹ்/gi)];
+  const grades=[...pageText.matchAll(/ஹ\s*தீ\s*ஸ்\s*த\s*ர\s*ம்\s*:\s*ஸ\s*ஹீ\s*ஹ்/gi)];
   let segmentStart=0;
   for(let i=0;i<grades.length;i++){
    const grade=grades[i],segment=pageText.slice(segmentStart,grade.index);
    const after=pageText.slice(grade.index+grade[0].length);
-   const numberMatch=after.match(/(?:صحيح\s*)?(\d{3,5})/);
+   // In this book the Hadith number may be positioned after the grade label,
+   // but PDF.js can reorder it before the Arabic "Sahih" word.
+   let numberMatch=after.match(/(?:صحيح\s*)?(\d{3,5})/);
+   if(!numberMatch)numberMatch=segment.match(/(?:^|\s)(\d{3,5})(?=\s|$)/g)?.slice(-1)[0]?.match(/\d{3,5}/);
    if(numberMatch){
     const number=numberMatch[1];
     const tamilMatches=[...segment.matchAll(/[\u0B80-\u0BFF][\s\S]*?(?=[\u0600-\u06FF]|$)/g)];
