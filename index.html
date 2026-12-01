@@ -200,7 +200,7 @@ h1{flex:0 0 auto;font-size:clamp(15px,3.6vw,20px);line-height:1.1;letter-spacing
   .performance-panel .section-head h2{font-size:12px!important}
 }
 
- .hadith-pdf-import{padding:13px;margin:0 0 14px;background:#fff;border:1px solid var(--line);border-radius:14px}.hadith-pdf-import .hadith-read-btn{width:100%;margin:0 0 6px}</style>
+.menu-upload-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}.menu-upload-actions .menu-upload{margin:0;min-width:0;padding:10px;border-radius:12px;justify-content:flex-start}.menu-upload-label{font-size:11px;font-weight:800}.menu-upload-actions .upload-plus{flex:0 0 30px}.menu-panel #hadithPdfStatus{margin-top:7px;font-size:10px;line-height:1.4}</style>
 </head>
 <body>
 <main class="wrap">
@@ -209,6 +209,7 @@ h1{flex:0 0 auto;font-size:clamp(15px,3.6vw,20px);line-height:1.1;letter-spacing
 <div class="menu-group-label">TIMETABLE</div>
 <select id="pdfSelect" aria-label="Choose a saved PDF"><option value="">No saved PDFs yet</option></select>
 <button class="menu-nav" id="openSavedTimetables" type="button"><span class="menu-nav-icon">▤</span><span class="menu-nav-copy">Saved timetables<small>View and manage uploaded prayer PDFs</small></span><span class="menu-nav-arrow">›</span></button>
+<button class="menu-nav" id="openSavedHadith" type="button"><span class="menu-nav-icon">📖</span><span class="menu-nav-copy">Saved Hadith PDFs<small>View and manage uploaded Hadith collections</small></span><span class="menu-nav-arrow">›</span></button>
 <div class="menu-group-label">PRAYER MANAGEMENT</div>
 <button class="menu-nav" id="openCompleted" type="button"><span class="menu-nav-icon">▦</span><span class="menu-nav-copy">Prayer history<small>Review completed and missed prayers</small></span><span class="menu-nav-arrow">›</span></button>
 <button class="menu-nav" id="openFileManager" type="button"><span class="menu-nav-icon">▤</span><span class="menu-nav-copy">File manager<small id="folderConnectionText">Connect or manage your app folder</small></span><span class="menu-nav-arrow">›</span></button>
@@ -220,8 +221,13 @@ h1{flex:0 0 auto;font-size:clamp(15px,3.6vw,20px);line-height:1.1;letter-spacing
 <input id="appBackupInput" type="file" accept=".json,application/json" hidden>
 
 <div class="menu-footer"><span>Data is saved on this device</span></div>
-<label class="file-label menu-upload menu-upload-icon-only" for="pdfFile" aria-label="Upload timetable PDF" title="Upload timetable PDF"><span class="upload-plus">＋</span></label>
+<div class="menu-upload-actions">
+<label class="file-label menu-upload menu-upload-icon-only" for="pdfFile" aria-label="Upload prayer timetable PDF" title="Upload prayer timetable PDF"><span class="upload-plus">＋</span><span class="menu-upload-label">Prayer timetable</span></label>
+<label class="file-label menu-upload menu-upload-icon-only" for="hadithPdfInput" aria-label="Upload Hadith PDF" title="Upload Hadith PDF"><span class="upload-plus">＋</span><span class="menu-upload-label">Hadith PDF</span></label>
+</div>
 <input id="pdfFile" type="file" accept="application/pdf,.pdf">
+<input id="hadithPdfInput" type="file" accept="application/pdf,.pdf" hidden>
+<div class="hadith-status" id="hadithPdfStatus">Hadith PDF not uploaded yet.</div>
 <button class="btn danger" id="deleteBtn" type="button" style="display:none">Delete selected</button><p id="fileName">Upload a PDF to get started.</p></div></div></div></header>
 <nav class="app-tabs" aria-label="Main sections">
   <button class="app-tab active" id="prayerTab" type="button" aria-current="page"><span>☾</span> Prayer</button>
@@ -248,15 +254,14 @@ h1{flex:0 0 auto;font-size:clamp(15px,3.6vw,20px);line-height:1.1;letter-spacing
   <div class="history-header"><button class="history-back" id="closeSavedTimetables" type="button">← Back</button><div><h2>Saved Timetables</h2><p>View, select or delete your saved prayer PDFs</p></div></div>
   <div class="saved-pdfs saved-timetable-page-list" id="savedPdfList"><div class="saved-empty">No PDFs uploaded yet.</div></div>
 </section>
+<section class="history-screen" id="savedHadithScreen" aria-hidden="true">
+  <div class="history-header"><button class="history-back" id="closeSavedHadith" type="button">← Back</button><div><h2>Saved Hadith PDFs</h2><p>View, select or delete your uploaded Hadith collections</p></div></div>
+  <div class="saved-pdfs saved-timetable-page-list" id="savedHadithPdfList"><div class="saved-empty">No Hadith PDFs uploaded yet.</div></div>
+</section>
 <section class="hadith-screen" id="hadithScreen" aria-hidden="true">
   <div class="hadith-wrap">
     <div class="hadith-header"><div><h2>Hadith of the Day</h2><p>One daily narration · Read, reflect and track your progress</p></div></div>
     <div class="hadith-score-card"><div class="hadith-score-top"><div><div class="hadith-score-number" id="hadithScore">0%</div><div class="hadith-score-label">Hadith reading score · since you started</div></div><div class="hadith-score-stats"><div class="hadith-score-stat"><strong id="hadithReadDays">0</strong><span>Read days</span></div><div class="hadith-score-stat"><strong id="hadithTotalDays">0</strong><span>Total days</span></div></div></div></div>
-    <div class="hadith-pdf-import">
-      <input id="hadithPdfInput" type="file" accept="application/pdf,.pdf" hidden>
-      <button class="hadith-read-btn" id="uploadHadithPdfBtn" type="button">＋ Upload Sahih Bukhari PDF</button>
-      <div class="hadith-status" id="hadithPdfStatus">Upload a Hadith PDF once. Daily narrations will be selected from that saved PDF.</div>
-    </div>
     <div class="daily-hadith-card" id="dailyHadithCard"><div class="hadith-loading">Loading today's Hadith from the online collection…</div></div>
     <div class="hadith-history-card"><h3 class="hadith-history-title">Your Hadith History</h3><div id="hadithHistoryList"><div class="hadith-empty">Your read history will appear here.</div></div></div>
   </div>
@@ -301,10 +306,12 @@ $("openCompleted").addEventListener("click",()=>{menuPanel.classList.remove("ope
 function openSavedTimetables(){menuPanel.classList.remove("open");syncMenuButton();$("savedTimetablesScreen").classList.add("open");$("savedTimetablesScreen").setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}
 function closeSavedTimetables(){$("savedTimetablesScreen").classList.remove("open");$("savedTimetablesScreen").setAttribute("aria-hidden","true");document.body.style.overflow="";}
 $("openSavedTimetables").addEventListener("click",openSavedTimetables);
+$("openSavedHadith").addEventListener("click",async()=>{menuPanel.classList.remove("open");syncMenuButton();$("savedHadithScreen").classList.add("open");$("savedHadithScreen").setAttribute("aria-hidden","false");document.body.style.overflow="hidden";await renderSavedHadithPdfs();});
+$("closeSavedHadith").addEventListener("click",()=>{$("savedHadithScreen").classList.remove("open");$("savedHadithScreen").setAttribute("aria-hidden","true");document.body.style.overflow="";});
+
 $("closeSavedTimetables").addEventListener("click",closeSavedTimetables);
 $("hadithTab").addEventListener("click",openHadith);
-$("uploadHadithPdfBtn").addEventListener("click",()=>$("hadithPdfInput").click());
-$("hadithPdfInput").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{$("hadithPdfStatus").textContent="Starting PDF import…";const entries=await extractHadithCorpus(file);await saveHadithCorpus(entries,file.name);const dayKey=localDayKey();localStorage.removeItem(HADITH_CURRENT_KEY);$("hadithPdfStatus").textContent="Saved "+file.name+" · "+entries.length.toLocaleString()+" Hadith entries extracted.";await loadDailyHadith();alert("Sahih Bukhari PDF imported successfully! Daily Hadith is now selected from this PDF.");}catch(err){$("hadithPdfStatus").textContent="PDF import failed: "+err.message;alert("Hadith PDF import failed: "+err.message);}finally{e.target.value="";}});
+$("hadithPdfInput").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{$("hadithPdfStatus").textContent="Reading Hadith PDF…";const entries=await extractHadithCorpus(file);await saveHadithCorpus(entries,file.name);const dayKey=localDayKey();localStorage.removeItem(HADITH_CURRENT_KEY);$("hadithPdfStatus").textContent="Saved "+file.name+" · "+entries.length.toLocaleString()+" Hadith entries.";await renderSavedHadithPdfs();await loadDailyHadith();alert("Hadith PDF saved successfully! Daily Hadith is now selected from this PDF.");}catch(err){$("hadithPdfStatus").textContent="PDF import failed: "+err.message;alert("Hadith PDF import failed: "+err.message);}finally{e.target.value="";}});
 $("prayerTab").addEventListener("click",closeHadith);
 
 $("closeHistory").addEventListener("click",closeHistory);
@@ -475,8 +482,10 @@ function renderHadithHistory(){const host=$("hadithHistoryList"),history=hadithH
 function renderDailyHadith(hadith,dayKey){const host=$("dailyHadithCard"),history=hadithHistory(),entry=history[dayKey]||{};host.innerHTML="";const date=document.createElement("div");date.className="hadith-date-label";date.textContent="TODAY · "+new Date(dayKey+"T00:00:00").toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});const ar=document.createElement("div");ar.className="hadith-arabic";ar.lang="ar";ar.textContent=hadith.arabic||"Arabic text is not included in the uploaded English PDF.";const narrator=document.createElement("div");narrator.className="hadith-status";narrator.textContent=hadith.narrator?"Narrated by "+hadith.narrator:"";const en=document.createElement("div");en.className="hadith-english";en.textContent=hadith.english;const th=document.createElement("div");th.className="hadith-thanglish";const label=document.createElement("strong");label.textContent="Thanglish meaning & explanation";const thText=document.createElement("span");thText.textContent=hadith.thanglish||thanglishTakeaway(hadith.english);th.append(label,thText);const source=document.createElement("div");source.className="hadith-source";source.textContent=hadith.fetchedFrom==="sahih-bukhari-pdf"?`Source: Sahih al-Bukhari · Volume ${hadith.volume} · Book ${hadith.bookNo}: ${hadith.book} · Hadith No. ${hadith.number} · From uploaded PDF · `:`Source: ${hadith.book}${hadith.number?" · Hadith No. "+hadith.number:""}${hadith.grade?" · "+hadith.grade:""}${hadith.fetchedFrom==="offline"?" · Offline backup":" · Online via UmmahAPI"} · `;const link=document.createElement("a");link.href=hadith.sourceUrl||"https://sahih-al-bukhari.com/";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open source ↗";source.append(link);const btn=document.createElement("button");btn.className="hadith-read-btn";btn.type="button";btn.disabled=!!entry.readAt;btn.textContent=entry.readAt?"✓ Already marked as read":"Mark as Read";btn.addEventListener("click",()=>{const h=hadithHistory();h[dayKey]=h[dayKey]||{hadith};h[dayKey].hadith=hadith;h[dayKey].readAt=new Date().toISOString();saveJson(HADITH_HISTORY_KEY,h);renderDailyHadith(hadith,dayKey);renderHadithHistory();updateHadithScore();if(prayerRootHandle)syncHadithFolder().catch(err=>console.warn("Hadith folder sync failed",err));});const status=document.createElement("div");status.className="hadith-status";status.textContent=entry.readAt?`Read on ${new Date(entry.readAt).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})}`:"Hadith-oda Thanglish meaning-aiyum padichu purinjukittu, mark as read pannunga.";host.append(date,ar,narrator,en,th,source,btn,status);}
 const HADITH_PDF_DB="HadithPdfLibraryV1",HADITH_PDF_STORE="corpus";
 function openHadithPdfDb(){return new Promise((resolve,reject)=>{const q=indexedDB.open(HADITH_PDF_DB,1);q.onupgradeneeded=()=>q.result.createObjectStore(HADITH_PDF_STORE);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});}
-async function saveHadithCorpus(entries,name){const db=await openHadithPdfDb();await new Promise((resolve,reject)=>{const tx=db.transaction(HADITH_PDF_STORE,"readwrite");tx.objectStore(HADITH_PDF_STORE).put({entries,name,savedAt:Date.now()},"active");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}
-async function getHadithCorpus(){const db=await openHadithPdfDb();const result=await new Promise((resolve,reject)=>{const tx=db.transaction(HADITH_PDF_STORE,"readonly"),q=tx.objectStore(HADITH_PDF_STORE).get("active");q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>reject(q.error);});db.close();return result;}
+async function hadithPdfDbAction(mode,action,value){const db=await openHadithPdfDb();const result=await new Promise((resolve,reject)=>{const tx=db.transaction(HADITH_PDF_STORE,mode),store=tx.objectStore(HADITH_PDF_STORE);const q=action==="all"?store.getAll():action==="get"?store.get(value):store.delete(value);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);});db.close();return result;}
+async function saveHadithCorpus(entries,name){const id="hadith-pdf-"+Date.now();await hadithPdfDbAction("readwrite","put",{id,entries,name,savedAt:Date.now()} ,id);localStorage.setItem("activeHadithPdfId",id);return id;}
+async function getHadithCorpus(){const id=localStorage.getItem("activeHadithPdfId");return id?await hadithPdfDbAction("readonly","get",id):null;}
+async function renderSavedHadithPdfs(){const host=$("savedHadithPdfList");if(!host)return;const items=(await hadithPdfDbAction("readonly","all")||[]).sort((a,b)=>b.savedAt-a.savedAt);host.innerHTML="";if(!items.length){host.innerHTML='<div class="saved-empty">No Hadith PDFs uploaded yet. Use the ＋ Hadith PDF option in the menu.</div>';return;}const activeId=localStorage.getItem("activeHadithPdfId");for(const item of items){const row=document.createElement("div");row.className="saved-pdf-row";const button=document.createElement("button");button.type="button";button.className="saved-pdf"+(item.id===activeId?" active":"");button.innerHTML='<span class="pdf-icon">📖</span><span class="pdf-name"></span>'+(item.id===activeId?'<span class="pdf-selected">✓</span>':"");button.querySelector(".pdf-name").textContent=item.name+" · "+item.entries.length.toLocaleString()+" Hadiths";button.addEventListener("click",async()=>{localStorage.setItem("activeHadithPdfId",item.id);localStorage.removeItem(HADITH_CURRENT_KEY);await renderSavedHadithPdfs();$("hadithPdfStatus").textContent="Active source: "+item.name+" · "+item.entries.length.toLocaleString()+" Hadiths";});const del=document.createElement("button");del.type="button";del.className="pdf-delete";del.textContent="×";del.title="Delete "+item.name;del.addEventListener("click",async e=>{e.stopPropagation();if(!confirm("Delete "+item.name+"?"))return;await hadithPdfDbAction("readwrite","delete",item.id);if(localStorage.getItem("activeHadithPdfId")===item.id){const remain=(await hadithPdfDbAction("readonly","all")||[]).sort((a,b)=>b.savedAt-a.savedAt);if(remain.length)localStorage.setItem("activeHadithPdfId",remain[0].id);else localStorage.removeItem("activeHadithPdfId");localStorage.removeItem(HADITH_CURRENT_KEY);}await renderSavedHadithPdfs();const active=await getHadithCorpus();$("hadithPdfStatus").textContent=active?"Active source: "+active.name:"Hadith PDF not uploaded yet.";});row.append(button,del);host.append(row);}}
 async function extractHadithCorpus(file){
  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let allText="";
  for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){const page=await pdf.getPage(pageNo),content=await page.getTextContent();allText+=content.items.map(x=>x.str).join(" ")+"\n";if(pageNo%50===0){$("hadithPdfStatus").textContent="Reading PDF pages "+pageNo+" / "+pdf.numPages+"…";}}
