@@ -476,7 +476,7 @@ async function fetchDailyHadith(){
  const start=new Date("2020-01-01T00:00:00"),today=new Date(localDayKey()+"T00:00:00");
  const dayIndex=Math.max(0,Math.floor((today-start)/86400000));
  const number=(dayIndex%7563)+1;
- const raw=await tamilQuranMcp("get_hadith",{collection:"bukhari",number,include_arabic:true});
+ const raw=await tamilQuranMcp("get_hadith",{collection:"bukhari",hadith_number:number,include_arabic:true});
  return normalizeTamilQuranHadith(raw,number);
 }
 function updateHadithScore(){const history=hadithHistory(),meta=readJson(HADITH_META_KEY,{}),keys=Object.keys(history).sort();if(!meta.firstDate&&keys.length){meta.firstDate=keys[0];saveJson(HADITH_META_KEY,meta);}const first=meta.firstDate||localDayKey();const start=new Date(first+"T00:00:00"),today=new Date();today.setHours(0,0,0,0);const total=Math.max(1,Math.floor((today-start)/86400000)+1);const read=keys.filter(k=>history[k]?.readAt).length;const score=Math.round(read/total*100);$("hadithScore").textContent=score+"%";$("hadithReadDays").textContent=read;$("hadithTotalDays").textContent=total;}
