@@ -534,7 +534,7 @@ async function extractHadithCorpus(file){
 async function loadDailyHadith(){
  const dayKey=localDayKey();let history=hadithHistory(),meta=readJson(HADITH_META_KEY,{});if(!meta.firstDate){meta.firstDate=dayKey;saveJson(HADITH_META_KEY,meta);}
  const cached=readJson(HADITH_CURRENT_KEY,{});
- if(cached.date===dayKey&&cached.hadith&&cached.hadith.fetchedFrom==="sahih-bukhari-pdf"){renderDailyHadith(cached.hadith,dayKey);renderHadithHistory();updateHadithScore();return;}
+ if(cached.date===dayKey&&cached.hadith&&["sahih-bukhari-pdf","sahih-bukhari-arabic-tamil-pdf"].includes(cached.hadith.fetchedFrom)){renderDailyHadith(cached.hadith,dayKey);renderHadithHistory();updateHadithScore();return;}
  $("dailyHadithCard").innerHTML='<div class="hadith-loading">Loading today\'s Hadith…</div>';
  try{
   const saved=await getHadithCorpus();
