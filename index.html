@@ -492,22 +492,22 @@ async function extractHadithCorpus(file){
  // First support the Arabic + Tamil book layout: each Hadith card ends with a Tamil grade label and its Hadith number.
  for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
   const page=await pdf.getPage(pageNo),content=await page.getTextContent();
-  const pageText=content.items.map(x=>x.str).join(" ").replace(/[\\u200e\\u200f\\u202a-\\u202e]/g," ");
-  const grades=[...pageText.matchAll(/ஹதீஸ்\\s*தரம்\\s*:\\s*ஸஹீஹ்/gi)];
+  const pageText=content.items.map(x=>x.str).join(" ").replace(/[\u200e\u200f\u202a-\u202e]/g," ");
+  const grades=[...pageText.matchAll(/ஹதீஸ்\s*தரம்\s*:\s*ஸஹீஹ்/gi)];
   let segmentStart=0;
   for(let i=0;i<grades.length;i++){
    const grade=grades[i],segment=pageText.slice(segmentStart,grade.index);
    const after=pageText.slice(grade.index+grade[0].length);
-   const numberMatch=after.match(/(?:صحيح\\s*)?(\\d{3,5})/);
+   const numberMatch=after.match(/(?:صحيح\s*)?(\d{3,5})/);
    if(numberMatch){
     const number=numberMatch[1];
-    const tamilMatches=[...segment.matchAll(/[\\u0B80-\\u0BFF][\\s\\S]*?(?=[\\u0600-\\u06FF]|$)/g)];
-    let tamil=segment.match(/([\\u0B80-\\u0BFF][\\s\\S]*)/);
-    let tamilText=tamil?tamil[1].replace(/[\\u0600-\\u06FF]+/g," ").replace(/\\s+/g," ").trim():"";
-    const intro=tamilText.search(/அவர்கள்\\s*(?:அறிவித்தார்கள்|கூறினார்கள்|கூறினார்|அறிவிக்கிறார்கள்)\\s*:/);
+    const tamilMatches=[...segment.matchAll(/[\u0B80-\u0BFF][\s\S]*?(?=[\u0600-\u06FF]|$)/g)];
+    let tamil=segment.match(/([\u0B80-\u0BFF][\s\S]*)/);
+    let tamilText=tamil?tamil[1].replace(/[\u0600-\u06FF]+/g," ").replace(/\s+/g," ").trim():"";
+    const intro=tamilText.search(/அவர்கள்\s*(?:அறிவித்தார்கள்|கூறினார்கள்|கூறினார்|அறிவிக்கிறார்கள்)\s*:/);
     if(intro>=0)tamilText=tamilText.slice(intro).trim();
-    else tamilText=tamilText.replace(/^.*?(?=[\\u0B80-\\u0BFF])/,"").trim();
-    const arabicText=segment.replace(/[\\u0B80-\\u0BFF]+/g," ").replace(/ஹதீஸ்|தரம்|ஸஹீஹ்/g," ").replace(/\\s+/g," ").trim();
+    else tamilText=tamilText.replace(/^.*?(?=[\u0B80-\u0BFF])/,"").trim();
+    const arabicText=segment.replace(/[\u0B80-\u0BFF]+/g," ").replace(/ஹதீஸ்|தரம்|ஸஹீஹ்/g," ").replace(/\s+/g," ").trim();
     if(tamilText.length>=20){
      corpus.push({id:"bukhari-ar-tamil-"+number+"-"+pageNo+"-"+i,number,book:"Sahih al-Bukhari",arabic:arabicText,tamil:tamilText,english:"",narrator:"",thanglish:"Indha Hadith-oda Tamil meaning-ai gavanama padichu, adhil irukkura guidance-ai daily life-la follow panna try pannunga.",grade:"Sahih",sourceName:"Uploaded Sahih Bukhari Arabic and Tamil PDF",sourceUrl:"https://sunnah.com/bukhari:"+number,fetchedFrom:"sahih-bukhari-arabic-tamil-pdf"});
     }
@@ -519,12 +519,12 @@ async function extractHadithCorpus(file){
  }
  if(corpus.length>=5)return corpus;
  // Existing English Sahih Bukhari PDF format fallback.
- for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){const page=await pdf.getPage(pageNo),content=await page.getTextContent();englishText+=content.items.map(x=>x.str).join(" ")+"\\n";if(pageNo%50===0)$("hadithPdfStatus").textContent="Reading PDF pages "+pageNo+" / "+pdf.numPages+"…";}
- const pattern=/Volume\\s+(\\d+)\\s*,\\s*Book\\s+(\\d+)\\s*,\\s*Number\\s+(\\d+)\\s*:\\s*Narrated\\s+([^:]{1,120}):/gi;
+ for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){const page=await pdf.getPage(pageNo),content=await page.getTextContent();englishText+=content.items.map(x=>x.str).join(" ")+"\n";if(pageNo%50===0)$("hadithPdfStatus").textContent="Reading PDF pages "+pageNo+" / "+pdf.numPages+"…";}
+ const pattern=/Volume\s+(\d+)\s*,\s*Book\s+(\d+)\s*,\s*Number\s+(\d+)\s*:\s*Narrated\s+([^:]{1,120}):/gi;
  const matches=[...englishText.matchAll(pattern)];
  for(let i=0;i<matches.length;i++){
   const m=matches[i],start=m.index+m[0].length,end=i+1<matches.length?matches[i+1].index:englishText.length;
-  let narration=englishText.slice(start,end).replace(/\\s+/g," ").replace(/\\s+([.,;:!?])/g,"$1").trim().replace(/(?:Volume\\s+\\d+\\s*-\\s*\\d+\\s*\\/\\s*\\d+).*$/i,"").trim();
+  let narration=englishText.slice(start,end).replace(/\s+/g," ").replace(/\s+([.,;:!?])/g,"$1").trim().replace(/(?:Volume\s+\d+\s*-\s*\d+\s*\/\s*\d+).*$/i,"").trim();
   if(narration.length<20)continue;
   corpus.push({id:"bukhari-pdf-"+m[1]+"-"+m[2]+"-"+m[3]+"-"+i,volume:m[1],bookNo:m[2],book:"Book "+m[2],number:m[3],narrator:m[4].trim(),english:narration,arabic:"",thanglish:thanglishTakeaway(narration),grade:"Sahih",sourceName:"Uploaded Sahih al-Bukhari PDF",sourceUrl:"https://sunnah.com/bukhari:"+m[3],fetchedFrom:"sahih-bukhari-pdf"});
  }
