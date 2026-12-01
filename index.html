@@ -341,7 +341,7 @@ const DEFAULT_MISSED_REASONS=["Overslept","Forgot","Work / Study","Travel","Illn
 function getMissedReasons(){const saved=readJson(MISSED_REASONS_KEY,[]);return [...new Set([...DEFAULT_MISSED_REASONS,...(Array.isArray(saved)?saved:[])])];}
 function saveMissedReasons(list){localStorage.setItem(MISSED_REASONS_KEY,JSON.stringify([...new Set(list.map(x=>String(x).trim()).filter(Boolean))]));}
 function getCompletions(){try{return JSON.parse(localStorage.getItem(COMPLETION_KEY)||"{}");}catch{return {};}}
-function isCompleted(dayKey,prayer){return !!getCompletions()[dayKey]?.[prayer];}
+function isCompleted(dayKey,prayer){return !!completionTimestamp(getCompletions()[dayKey]?.[prayer]);}
 function completionTimestamp(value){
   if(!value)return null;
   const raw=typeof value==="string"?value:value.completedAt;
@@ -382,7 +382,7 @@ function buildPerformance(records,now){
     ];
     const items=[];
     windows.forEach(w=>{
-      const done=!!completions[key]?.[w.name];
+      const done=!!completionTimestamp(completions[key]?.[w.name]);
       let state="upcoming";
       if(done){state="completed";completed++;}
       else if(w.end<=now){state="missed";missed++;}
