@@ -303,6 +303,8 @@ function closeSavedTimetables(){$("savedTimetablesScreen").classList.remove("ope
 $("openSavedTimetables").addEventListener("click",openSavedTimetables);
 $("closeSavedTimetables").addEventListener("click",closeSavedTimetables);
 $("hadithTab").addEventListener("click",openHadith);
+$("uploadHadithPdfBtn").addEventListener("click",()=>$("hadithPdfInput").click());
+$("hadithPdfInput").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{$("hadithPdfStatus").textContent="Starting PDF import…";const entries=await extractHadithCorpus(file);await saveHadithCorpus(entries,file.name);const dayKey=localDayKey();localStorage.removeItem(HADITH_CURRENT_KEY);$("hadithPdfStatus").textContent="Saved "+file.name+" · "+entries.length.toLocaleString()+" Hadith entries extracted.";await loadDailyHadith();alert("Sahih Bukhari PDF imported successfully! Daily Hadith is now selected from this PDF.");}catch(err){$("hadithPdfStatus").textContent="PDF import failed: "+err.message;alert("Hadith PDF import failed: "+err.message);}finally{e.target.value="";}});
 $("prayerTab").addEventListener("click",closeHadith);
 
 $("closeHistory").addEventListener("click",closeHistory);
@@ -513,8 +515,7 @@ async function loadDailyHadith(){
  }catch(err){console.warn("Hadith PDF load failed",err);const fallback=OFFLINE_HADITHS[new Date().getDate()%OFFLINE_HADITHS.length];history[dayKey]=history[dayKey]||{};history[dayKey].hadith=fallback;saveJson(HADITH_HISTORY_KEY,history);saveJson(HADITH_CURRENT_KEY,{date:dayKey,hadith:fallback,offline:true});}
  renderDailyHadith(history[dayKey].hadith,dayKey);renderHadithHistory();updateHadithScore();if(prayerRootHandle)syncHadithFolder().catch(err=>console.warn("Hadith folder sync failed",err));
 }
-$("uploadHadithPdfBtn").addEventListener("click",()=>$("hadithPdfInput").click());
-$("hadithPdfInput").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{$("hadithPdfStatus").textContent="Starting PDF import…";const entries=await extractHadithCorpus(file);await saveHadithCorpus(entries,file.name);const dayKey=localDayKey();localStorage.removeItem(HADITH_CURRENT_KEY);$("hadithPdfStatus").textContent="Saved "+file.name+" · "+entries.length.toLocaleString()+" Hadith entries extracted.";await loadDailyHadith();alert("Sahih Bukhari PDF imported successfully! Daily Hadith is now selected from this PDF.");}catch(err){$("hadithPdfStatus").textContent="PDF import failed: "+err.message;alert("Hadith PDF import failed: "+err.message);}finally{e.target.value="";}});
+
 function openHadith(){closeHistory();$("fileManagerScreen").classList.remove("open");menuPanel.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");document.body.classList.add("hadith-active");$("hadithScreen").classList.add("open");$("hadithScreen").setAttribute("aria-hidden","false");$("hadithTab").classList.add("active");$("hadithTab").setAttribute("aria-current","page");$("prayerTab").classList.remove("active");$("prayerTab").removeAttribute("aria-current");loadDailyHadith();}
 function closeHadith(){$("hadithScreen").classList.remove("open");$("hadithScreen").setAttribute("aria-hidden","true");document.body.classList.remove("hadith-active");$("prayerTab").classList.add("active");$("prayerTab").setAttribute("aria-current","page");$("hadithTab").classList.remove("active");$("hadithTab").removeAttribute("aria-current");}
 
