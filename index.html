@@ -454,10 +454,11 @@ function extractMcpResult(payload){
 }
 async function tamilQuranMcp(method,params={}){
  const endpoint="https://tamililquran.com/mcp";
- const post=async(body)=>{const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"},body:JSON.stringify(body),cache:"no-store"});if(!res.ok)throw new Error("TamilQuranHadith server response "+res.status);const raw=await res.text();if(!raw.trim())throw new Error("TamilQuranHadith returned an empty response.");if(raw.startsWith("event:")||raw.includes("\ndata:")){const data=raw.split("\n").filter(x=>x.startsWith("data:")).map(x=>x.slice(5).trim()).filter(Boolean).pop();if(!data)throw new Error("TamilQuranHadith response format invalid.");return JSON.parse(data);}return JSON.parse(raw);};
- const init=await post({jsonrpc:"2.0",id:1,method:"initialize",params:{protocolVersion:"2025-03-26",capabilities:{},clientInfo:{name:"DailyPrayerTimes",version:"1.0"}}});
- if(init.error)throw new Error(init.error.message||"MCP initialization failed.");
- const reply=await post({jsonrpc:"2.0",id:2,method:"tools/call",params:{name:method,arguments:params}});
+ const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/call",params:{name:method,arguments:params}}),cache:"no-store"});
+ const raw=await res.text();if(!res.ok)throw new Error("TamilQuranHadith server response "+res.status+": "+raw.slice(0,180));
+ if(!raw.trim())throw new Error("TamilQuranHadith returned an empty response.");
+ let reply;
+ if(raw.startsWith("event:")||raw.includes("\ndata:")){const data=raw.split("\n").filter(x=>x.startsWith("data:")).map(x=>x.slice(5).trim()).filter(Boolean).pop();if(!data)throw new Error("TamilQuranHadith response format invalid.");reply=JSON.parse(data);}else reply=JSON.parse(raw);
  if(reply.error)throw new Error(reply.error.message||"TamilQuranHadith request failed.");
  return extractMcpResult(reply);
 }
@@ -465,10 +466,10 @@ function fieldFrom(obj,keys){for(const key of keys){const v=obj?.[key];if(typeof
 function normalizeTamilQuranHadith(raw,number){
  const d=raw?.hadith||raw?.data?.hadith||raw?.data||raw?.result||raw;
  const arabic=fieldFrom(d,["arabic","arabic_text","text_ar","hadith_arabic","matn_arabic","arabic_matn"]);
- const tamil=fieldFrom(d,["tamil","tamil_text","text_ta","hadith_tamil","translation_tamil","tamil_translation","translation_ta"]);
+ const tamil=fieldFrom(d,["tamil","tamil_text","text_ta","hadith_tamil","translation_tamil","tamil_translation","translation_ta","text"]);
  const grade=fieldFrom(d,["grade","grading","status"]);
- const ref=d?.number||d?.hadith_number||d?.hadith_no||number;
- if(!arabic||!tamil)throw new Error("Source-la Arabic/Tamil rendu text-um kidaikkala. Retry pannunga.");
+ const ref=d?.number||d?.hadith_number||d?.hadith_no||d?.reference||number;
+ if(!arabic||!tamil)throw new Error("Response fields missing Arabic/Tamil. Returned keys: "+Object.keys(d||{}).join(", "));
  return {id:"tamililquran-bukhari-"+ref,book:"Sahih al-Bukhari",number:String(ref),grade,arabic,tamil,sourceUrl:d?.url||d?.link||("https://tamililquran.com/index.php?section=hadith"),sourceName:"TamilQuranHadith",fetchedFrom:"tamililquran-online"};
 }
 async function fetchDailyHadith(){
