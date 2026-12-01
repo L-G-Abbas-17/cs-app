@@ -214,7 +214,9 @@ h1{flex:0 0 auto;font-size:clamp(15px,3.6vw,20px);line-height:1.1;letter-spacing
   .performance-panel .section-head h2{font-size:12px!important}
 }
 
-.menu-upload-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:13px}.menu-upload-actions .menu-upload{width:100%;margin:0;min-width:0;padding:11px 12px;border-radius:11px;justify-content:flex-start;gap:10px;background:#176b4b;color:#fff}.menu-upload-actions .upload-plus{flex:0 0 30px;width:30px;height:30px;border-radius:8px;background:#ffffff25}.menu-upload-copy{display:block;min-width:0;text-align:left}.menu-upload-copy strong,.menu-upload-copy small{display:block;text-align:left}.menu-upload-copy strong{font-size:11px;font-weight:850}.menu-upload-copy small{font-size:9px;font-weight:500;opacity:.85;margin-top:3px}</style>
+.menu-upload-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:13px}.menu-upload-actions .menu-upload{width:100%;margin:0;min-width:0;padding:11px 12px;border-radius:11px;justify-content:flex-start;gap:10px;background:#176b4b;color:#fff}.menu-upload-actions .upload-plus{flex:0 0 30px;width:30px;height:30px;border-radius:8px;background:#ffffff25}.menu-upload-copy{display:block;min-width:0;text-align:left}.menu-upload-copy strong,.menu-upload-copy small{display:block;text-align:left}.menu-upload-copy strong{font-size:11px;font-weight:850}.menu-upload-copy small{font-size:9px;font-weight:500;opacity:.85;margin-top:3px}
+.quran-month-plan{padding:12px;border-radius:11px;background:#f0f7f2;color:var(--green);font-size:13px;font-weight:850}.juz-row.locked{opacity:.62;background:#f5f7f5}.juz-row input:disabled{opacity:.4}.sadaqah-graph{min-height:170px}.sadaqah-bars{height:150px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;padding:10px 4px 0;border-bottom:1px solid var(--line)}.sadaqah-bar-item{height:100%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}.sadaqah-bar-item small{font-size:9px;color:var(--muted);white-space:nowrap}.sadaqah-bar-track{height:105px;width:min(100%,28px);display:flex;align-items:flex-end;overflow:hidden;border-radius:7px 7px 2px 2px;background:#edf4ef}.sadaqah-bar{width:100%;min-height:0;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#39a875,#176b4b);transition:height .2s}.sadaqah-bar-item span{font-size:10px;color:var(--muted)}
+</style>
 </head>
 <body>
 <main class="wrap">
@@ -279,9 +281,8 @@ h1{flex:0 0 auto;font-size:clamp(15px,3.6vw,20px);line-height:1.1;letter-spacing
     <div class="feature-header"><div><h2>Quran Reading Tracker</h2><p>One Juz per day · Track your 30-Juz completion</p></div></div>
     <div class="feature-card">
       <div class="feature-card-title">Your reading plan</div>
-      <label class="feature-label" for="quranStartDate">Plan start date</label>
-      <input class="feature-input" id="quranStartDate" type="date">
-      <div class="feature-hint">Default plan: 1 Juz per day for 30 days. You can change the start date.</div>
+      <div class="quran-month-plan" id="quranPlanMonth"></div>
+      <div class="feature-hint">Automatically starts on the 1st of each month · One Juz per day · Follow Quran order.</div>
     </div>
     <div class="feature-card quran-progress-card" id="quranProgress"></div>
     <div class="feature-card">
@@ -309,6 +310,7 @@ h1{flex:0 0 auto;font-size:clamp(15px,3.6vw,20px);line-height:1.1;letter-spacing
       <input class="feature-input" id="sadaqahNote" type="text" maxlength="120" placeholder="Short note">
       <button class="btn" type="submit">＋ Save Sadaqah</button>
     </form>
+    <div class="feature-card"><div class="feature-card-title">Sadaqah graph · Last 7 days</div><div id="sadaqahGraph" class="sadaqah-graph"></div></div>
     <div class="feature-card"><div class="feature-card-title">Sadaqah history</div><div id="sadaqahHistory" class="feature-history"></div></div>
   </div>
 </section>
@@ -632,47 +634,46 @@ function closeHadith(){setMainTab("prayer");}
 
 // Quran 30-Juz reading plan and Sadaqah tracker. All records stay in local storage.
 const QURAN_TRACKER_KEY="quranJuzTrackerV1",SADAQAH_KEY="sadaqahEntriesV1";
-function quranTracker(){const data=readJson(QURAN_TRACKER_KEY,{startDate:localDayKey(),completed:{}});if(!data.startDate)data.startDate=localDayKey();if(!data.completed)data.completed={};saveJson(QURAN_TRACKER_KEY,data);return data;}
+const QURAN_JUZ_NAMES=["Alif Lam Meem","Sayaqool","Tilkal Rusul","Lan Tana Loo","Wal Mohsanat","La Yuhibbullah","Wa Iza Samiu","Wa Lau Annana","Qalal Malao","Wa A'lamu","Yatazeroon","Wa Mamin Da'abat","Wa Ma Ubarriu","Rubama","Subhanallazi","Qal Alam","Iqtaraba","Qad Aflaha","Wa Qalallazina","Amman Khalaq","Utlu Ma Oohi","Wa Manyaqnut","Wa Mali","Faman Azlam","Elahe Yuruddo","Ha Meem","Qala Fama Khatbukum","Qad Sami Allah","Tabarakallazi","Amma"];
+function quranJuzName(n){return QURAN_JUZ_NAMES[n-1]||"Juz "+n;}
+function quranTracker(){const data=readJson(QURAN_TRACKER_KEY,{completed:{}});if(!data.completed)data.completed={};saveJson(QURAN_TRACKER_KEY,data);return data;}
 function formatSavedDate(iso){const d=new Date(iso);return d.toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});}
 function renderQuranTracker(){
- const data=quranTracker(),start=$("quranStartDate");if(!start)return;
- if(!data.startDate)data.startDate=localDayKey();
- start.value=data.startDate;
- const todayKey=localDayKey(),today=new Date(todayKey+"T00:00:00"),planStart=new Date(data.startDate+"T00:00:00");
- const elapsed=Math.max(0,Math.floor((today-planStart)/86400000));
- const target=Math.min(30,elapsed+1);
+ const data=quranTracker(),todayKey=localDayKey(),today=new Date(todayKey+"T00:00:00"),monthStart=new Date(today.getFullYear(),today.getMonth(),1);
+ const elapsed=Math.max(0,Math.floor((today-monthStart)/86400000)),target=Math.min(30,elapsed+1);
+ $("quranPlanMonth").textContent=monthStart.toLocaleDateString("en-IN",{month:"long",year:"numeric"})+" · Started "+monthStart.toLocaleDateString("en-IN",{day:"numeric",month:"short"});
  let consecutive=0;for(let i=1;i<=30;i++){if(data.completed[i])consecutive=i;else break;}
- const total=Object.keys(data.completed||{}).filter(k=>data.completed[k]).length;
- const points=consecutive-target;
- const targetText=target<=30?"Juz "+target:"All 30 Juz";
- $("quranProgress").innerHTML=`<div class="quran-progress-grid"><div class="quran-progress-stat"><strong>${consecutive}/30</strong><span>Completed in order</span></div><div class="quran-progress-stat"><strong>${total}/30</strong><span>Total ticks</span></div><div class="quran-progress-stat"><strong>${target}/30</strong><span>Today's target</span></div></div><div class="quran-target"><strong>Today · ${today.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}</strong><br>Target to finish today: <strong>${targetText}</strong><br>Completed up to: <strong>${consecutive? "Juz "+consecutive:"Not started yet"}</strong><div class="quran-points ${points>0?"positive":points<0?"negative":""}">${points>0?"＋":""}${points} points</div><div class="feature-hint">${points===0?"On schedule — you are exactly at today's target.":points>0?"Ahead by "+points+" Juz. Great progress!":"Behind by "+Math.abs(points)+" Juz. You can catch up at your own pace."} Points compare your consecutive completed Juz with today's one-Juz-per-day target.</div></div>`;
+ const total=Object.keys(data.completed).filter(k=>data.completed[k]).length,points=consecutive-target;
+ $("quranProgress").innerHTML=`<div class="quran-progress-grid"><div class="quran-progress-stat"><strong>\${consecutive}/30</strong><span>Completed in order</span></div><div class="quran-progress-stat"><strong>\${total}/30</strong><span>Total ticks</span></div><div class="quran-progress-stat"><strong>\${target}/30</strong><span>Today's target</span></div></div><div class="quran-target"><strong>Today · \${today.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}</strong><br>Target: <strong>Juz \${target} · \${quranJuzName(target)}</strong><br>Completed up to: <strong>\${consecutive?"Juz "+consecutive+" · "+quranJuzName(consecutive):"Not started yet"}</strong><div class="quran-points \${points>0?"positive":points<0?"negative":""}">\${points>0?"＋":""}\${points} points</div><div class="feature-hint">\${points===0?"On schedule — exactly at today's target.":points>0?"Ahead by "+points+" Juz. Great progress!":"Behind by "+Math.abs(points)+" Juz. You can catch up at your own pace."} Points compare consecutive completed Juz with this month's one-Juz-per-day target.</div></div>`;
  const list=$("juzList");list.innerHTML="";
  for(let i=1;i<=30;i++){
-  const row=document.createElement("label");row.className="juz-row"+(data.completed[i]?" done":"");
-  const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!data.completed[i];cb.setAttribute("aria-label","Juz "+i+" completed");
-  cb.addEventListener("change",()=>{const latest=quranTracker();if(cb.checked)latest.completed[i]=new Date().toISOString();else delete latest.completed[i];saveJson(QURAN_TRACKER_KEY,latest);renderQuranTracker();if(prayerRootHandle)syncPrayerFiles().catch(console.warn);});
-  const copy=document.createElement("span");copy.className="juz-copy";const name=document.createElement("strong");name.textContent="Juz "+i;const stamp=document.createElement("small");stamp.textContent=data.completed[i]?"Completed · "+formatSavedDate(data.completed[i]):"Not completed yet";copy.append(name,stamp);
-  const tick=document.createElement("span");tick.className="juz-tick";tick.textContent=data.completed[i]?"✓":"";
-  row.append(cb,copy,tick);list.append(row);
+  const done=!!data.completed[i],unlocked=i===1||!!data.completed[i-1],row=document.createElement("label");
+  row.className="juz-row"+(done?" done":"")+(unlocked?"":" locked");
+  const cb=document.createElement("input");cb.type="checkbox";cb.checked=done;cb.disabled=!done&&!unlocked;cb.setAttribute("aria-label","Juz "+i+" "+quranJuzName(i)+" completed");
+  cb.addEventListener("change",()=>{const latest=quranTracker();if(cb.checked){if(i>1&&!latest.completed[i-1]){cb.checked=false;return;}latest.completed[i]=new Date().toISOString();}else{if(Object.keys(latest.completed).some(k=>Number(k)>i&&latest.completed[k])){cb.checked=true;alert("First uncheck later Juz in reverse order.");return;}delete latest.completed[i];}saveJson(QURAN_TRACKER_KEY,latest);renderQuranTracker();if(prayerRootHandle)syncPrayerFiles().catch(console.warn);});
+  const copy=document.createElement("span");copy.className="juz-copy";const name=document.createElement("strong");name.textContent="Juz "+String(i).padStart(2,"0")+" · "+quranJuzName(i);const stamp=document.createElement("small");stamp.textContent=done?"Completed · "+formatSavedDate(data.completed[i]):unlocked?"Ready to read":"Complete previous Juz first";copy.append(name,stamp);
+  const tick=document.createElement("span");tick.className="juz-tick";tick.textContent=done?"✓":unlocked?"○":"🔒";row.append(cb,copy,tick);list.append(row);
  }
- const history=$("quranHistory"),entries=Object.keys(data.completed||{}).filter(k=>data.completed[k]).sort((a,b)=>Number(b)-Number(a));
+ const history=$("quranHistory"),entries=Object.keys(data.completed).filter(k=>data.completed[k]).sort((a,b)=>Number(b)-Number(a));
  history.innerHTML=entries.length?"":"<div class='feature-empty'>Your completed Juz history will appear here.</div>";
- entries.forEach(k=>{const row=document.createElement("div");row.className="feature-history-row";const left=document.createElement("span");left.textContent="Juz "+k;const right=document.createElement("small");right.textContent=formatSavedDate(data.completed[k]);row.append(left,right);history.append(row);});
+ entries.forEach(k=>{const row=document.createElement("div");row.className="feature-history-row";const left=document.createElement("span");left.textContent="Juz "+k+" · "+quranJuzName(Number(k));const right=document.createElement("small");right.textContent=formatSavedDate(data.completed[k]);row.append(left,right);history.append(row);});
 }
-$("quranStartDate").addEventListener("change",()=>{const value=$("quranStartDate").value;if(!value)return;const data=quranTracker();data.startDate=value;saveJson(QURAN_TRACKER_KEY,data);renderQuranTracker();if(prayerRootHandle)syncPrayerFiles().catch(console.warn);});
 function sadaqahEntries(){return readJson(SADAQAH_KEY,[]);}
 function renderSadaqahTracker(){
- const entries=sadaqahEntries().slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)),now=new Date(),today=localDayKey(),month=today.slice(0,7);
- const sum=items=>items.reduce((n,x)=>n+Number(x.amount||0),0);
+ const entries=sadaqahEntries().slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)),today=localDayKey(),month=today.slice(0,7),sum=items=>items.reduce((n,x)=>n+Number(x.amount||0),0);
  const todayTotal=sum(entries.filter(x=>(x.createdAt||"").slice(0,10)===today)),monthTotal=sum(entries.filter(x=>(x.createdAt||"").slice(0,7)===month)),allTotal=sum(entries);
- $("sadaqahSummary").innerHTML=`<div class="sadaqah-stat"><strong>₹${todayTotal.toFixed(2)}</strong><span>Today</span></div><div class="sadaqah-stat"><strong>₹${monthTotal.toFixed(2)}</strong><span>This month</span></div><div class="sadaqah-stat"><strong>₹${allTotal.toFixed(2)}</strong><span>Total given</span></div>`;
+ $("sadaqahSummary").innerHTML=`<div class="sadaqah-stat"><strong>₹\${todayTotal.toFixed(2)}</strong><span>Today</span></div><div class="sadaqah-stat"><strong>₹\${monthTotal.toFixed(2)}</strong><span>This month</span></div><div class="sadaqah-stat"><strong>₹\${allTotal.toFixed(2)}</strong><span>Total given</span></div>`;
+ const graph=$("sadaqahGraph");graph.innerHTML="";const daily=[];
+ for(let offset=6;offset>=0;offset--){const d=new Date();d.setDate(d.getDate()-offset);const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");daily.push({key,label:d.toLocaleDateString("en-IN",{weekday:"short"}),amount:sum(entries.filter(x=>(x.createdAt||"").slice(0,10)===key))});}
+ const max=Math.max(1,...daily.map(x=>x.amount)),bars=document.createElement("div");bars.className="sadaqah-bars";
+ daily.forEach(day=>{const item=document.createElement("div");item.className="sadaqah-bar-item";const amount=document.createElement("small");amount.textContent=day.amount?"₹"+(day.amount>=1000?(day.amount/1000).toFixed(1)+"k":day.amount.toFixed(0)):"—";const track=document.createElement("div");track.className="sadaqah-bar-track";const bar=document.createElement("div");bar.className="sadaqah-bar";bar.style.height=(day.amount?Math.max(5,day.amount/max*100):0)+"%";bar.title=day.key+" · ₹"+day.amount.toFixed(2);track.append(bar);const label=document.createElement("span");label.textContent=day.label;item.append(amount,track,label);bars.append(item);});
+ graph.append(bars);const note=document.createElement("div");note.className="feature-hint";note.textContent="Total for the last 7 days · ₹"+sum(daily).toFixed(2);graph.append(note);
  const host=$("sadaqahHistory");host.innerHTML="";
  if(!entries.length){host.innerHTML='<div class="feature-empty">No Sadaqah entries yet. Add your first record above.</div>';return;}
- entries.forEach(entry=>{const row=document.createElement("div");row.className="feature-history-row";const left=document.createElement("div");const title=document.createElement("strong");title.textContent="₹"+Number(entry.amount).toFixed(2)+" · "+(entry.category||"Sadaqah");const note=document.createElement("small");note.textContent=(entry.note?entry.note+" · ":"")+formatSavedDate(entry.createdAt);left.append(title,note);const remove=document.createElement("button");remove.type="button";remove.className="btn danger";remove.style.padding="7px 9px";remove.textContent="Delete";remove.addEventListener("click",()=>{if(!confirm("Delete this Sadaqah record?"))return;saveJson(SADAQAH_KEY,sadaqahEntries().filter(x=>x.id!==entry.id));renderSadaqahTracker();if(prayerRootHandle)syncPrayerFiles().catch(console.warn);});row.append(left,remove);host.append(row);});
+ entries.forEach(entry=>{const row=document.createElement("div");row.className="feature-history-row";const left=document.createElement("div"),title=document.createElement("strong"),meta=document.createElement("small");title.textContent="₹"+Number(entry.amount).toFixed(2)+" · "+(entry.category||"Sadaqah");meta.textContent=(entry.note?entry.note+" · ":"")+formatSavedDate(entry.createdAt);left.append(title,meta);const remove=document.createElement("button");remove.type="button";remove.className="btn danger";remove.style.padding="7px 9px";remove.textContent="Delete";remove.addEventListener("click",()=>{if(!confirm("Delete this Sadaqah record?"))return;saveJson(SADAQAH_KEY,sadaqahEntries().filter(x=>x.id!==entry.id));renderSadaqahTracker();if(prayerRootHandle)syncPrayerFiles().catch(console.warn);});row.append(left,remove);host.append(row);});
 }
 $("sadaqahForm").addEventListener("submit",e=>{e.preventDefault();const amount=Number($("sadaqahAmount").value);if(!Number.isFinite(amount)||amount<=0){alert("Enter a valid amount.");return;}const entries=sadaqahEntries();entries.push({id:"sad-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),amount:Number(amount.toFixed(2)),category:$("sadaqahCategory").value,note:$("sadaqahNote").value.trim(),createdAt:new Date().toISOString()});saveJson(SADAQAH_KEY,entries);$("sadaqahForm").reset();renderSadaqahTracker();if(prayerRootHandle)syncPrayerFiles().catch(console.warn);});
 renderQuranTracker();renderSadaqahTracker();
-
 function updatePerformance(){
   if(!activeRecords.length){$("performanceScore").textContent="—%";$("performanceCompleted").textContent="0";$("performanceMissed").textContent="0";$("performanceBar").style.width="0%";$("performanceMonth").textContent="MONTHLY SCORE";return;}
   const now=new Date(),monthRecords=activeRecords.filter(r=>r.year===now.getFullYear()&&r.month===now.getMonth());
