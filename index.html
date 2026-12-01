@@ -200,7 +200,7 @@ h1{flex:0 0 auto;font-size:clamp(15px,3.6vw,20px);line-height:1.1;letter-spacing
   .performance-panel .section-head h2{font-size:12px!important}
 }
 
-.menu-upload-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}.menu-upload-actions .menu-upload{margin:0;min-width:0;padding:10px;border-radius:12px;justify-content:flex-start}.menu-upload-label{font-size:11px;font-weight:800}.menu-upload-actions .upload-plus{flex:0 0 30px}.menu-panel #hadithPdfStatus{margin-top:7px;font-size:10px;line-height:1.4}</style>
+.menu-upload-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:13px}.menu-upload-actions .menu-upload{width:100%;margin:0;min-width:0;padding:11px 12px;border-radius:11px;justify-content:flex-start;gap:10px;background:#176b4b;color:#fff}.menu-upload-actions .upload-plus{flex:0 0 30px;width:30px;height:30px;border-radius:8px;background:#ffffff25}.menu-upload-copy{display:block;min-width:0;text-align:left}.menu-upload-copy strong,.menu-upload-copy small{display:block;text-align:left}.menu-upload-copy strong{font-size:11px;font-weight:850}.menu-upload-copy small{font-size:9px;font-weight:500;opacity:.85;margin-top:3px}.menu-panel #hadithPdfStatus{margin-top:7px;font-size:10px;line-height:1.4}</style>
 </head>
 <body>
 <main class="wrap">
@@ -222,8 +222,8 @@ h1{flex:0 0 auto;font-size:clamp(15px,3.6vw,20px);line-height:1.1;letter-spacing
 
 <div class="menu-footer"><span>Data is saved on this device</span></div>
 <div class="menu-upload-actions">
-<label class="file-label menu-upload menu-upload-icon-only" for="pdfFile" aria-label="Upload prayer timetable PDF" title="Upload prayer timetable PDF"><span class="upload-plus">＋</span><span class="menu-upload-label">Prayer timetable</span></label>
-<label class="file-label menu-upload menu-upload-icon-only" for="hadithPdfInput" aria-label="Upload Hadith PDF" title="Upload Hadith PDF"><span class="upload-plus">＋</span><span class="menu-upload-label">Hadith PDF</span></label>
+<label class="file-label menu-upload" for="pdfFile" aria-label="Upload Prayer Timetable PDF" title="Upload Prayer Timetable PDF"><span class="upload-plus">＋</span><span class="menu-upload-copy"><strong>Prayer Timetable PDF</strong><small>Upload prayer timings</small></span></label>
+<label class="file-label menu-upload" for="hadithPdfInput" aria-label="Upload Hadith PDF" title="Upload Hadith PDF"><span class="upload-plus">＋</span><span class="menu-upload-copy"><strong>Hadith PDF</strong><small>Upload Hadith collection</small></span></label>
 </div>
 <input id="pdfFile" type="file" accept="application/pdf,.pdf">
 <input id="hadithPdfInput" type="file" accept="application/pdf,.pdf" hidden>
