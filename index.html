@@ -218,6 +218,12 @@ h1{flex:0 0 auto;font-size:clamp(15px,3.6vw,20px);line-height:1.1;letter-spacing
 .quran-month-plan{padding:12px;border-radius:11px;background:#f0f7f2;color:var(--green);font-size:13px;font-weight:850}.juz-row.locked{opacity:.62;background:#f5f7f5}.juz-row input:disabled{opacity:.4}.sadaqah-graph{min-height:170px}.sadaqah-bars{height:150px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;padding:10px 4px 0;border-bottom:1px solid var(--line)}.sadaqah-bar-item{height:100%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}.sadaqah-bar-item small{font-size:9px;color:var(--muted);white-space:nowrap}.sadaqah-bar-track{height:105px;width:min(100%,28px);display:flex;align-items:flex-end;overflow:hidden;border-radius:7px 7px 2px 2px;background:#edf4ef}.sadaqah-bar{width:100%;min-height:0;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#39a875,#176b4b);transition:height .2s}.sadaqah-bar-item span{font-size:10px;color:var(--muted)}
 
 .app-tab{position:relative}.app-tab .tab-alert-dot{position:absolute;top:5px;right:5px;width:6px;height:6px;min-width:6px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 2px #e7f0ea;display:none;pointer-events:none}.app-tab.has-pending .tab-alert-dot{display:block}
+
+@keyframes tabSlideInNext{from{opacity:.35;transform:translateX(42px)}to{opacity:1;transform:translateX(0)}}
+@keyframes tabSlideInPrev{from{opacity:.35;transform:translateX(-42px)}to{opacity:1;transform:translateX(0)}}
+.tab-slide-in-next{animation:tabSlideInNext .28s cubic-bezier(.22,.7,.25,1) both}
+.tab-slide-in-prev{animation:tabSlideInPrev .28s cubic-bezier(.22,.7,.25,1) both}
+@media(prefers-reduced-motion:reduce){.tab-slide-in-next,.tab-slide-in-prev{animation:none}}
 </style>
 </head>
 <body>
@@ -628,7 +634,11 @@ function updateTabIndicators(){
  const prayerNames=["Fajr","Dhuhr","Asr","Maghrib","Isha"],prayerPending=prayerNames.some(name=>!isCompleted(day,name));
  [["prayerTab",prayerPending],["hadithTab",hadithPending],["quranTab",quranPending]].forEach(([id,pending])=>{const tab=$(id);if(tab){tab.classList.toggle("has-pending",pending);tab.setAttribute("aria-label",tab.textContent.trim()+(pending?" · pending":" · complete"));}});
 }
+let tabSwipeDirection=0;
 function setMainTab(tab){
+ const tabOrder=["prayer","hadith","quran","sadaqah"],oldTab=document.querySelector(".app-tab.active"),oldIndex=oldTab?tabOrder.findIndex(name=>oldTab.id===name+"Tab"):0,newIndex=tabOrder.indexOf(tab);
+ if(tabSwipeDirection===0&&newIndex!==oldIndex)tabSwipeDirection=newIndex>oldIndex?1:-1;
+ const animationDirection=tabSwipeDirection;tabSwipeDirection=0;
  closeHistory();closeSavedTimetables();closeFileManager();menuPanel.classList.remove("open");syncMenuButton();document.body.style.overflow="";
  document.body.classList.remove("hadith-active","quran-active","sadaqah-active");
  ["prayer","hadith","quran","sadaqah"].forEach(name=>{const button=$(name+"Tab");if(button){button.classList.toggle("active",name===tab);if(name===tab)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");}});
@@ -637,6 +647,8 @@ function setMainTab(tab){
  $("sadaqahScreen").classList.toggle("open",tab==="sadaqah");$("sadaqahScreen").setAttribute("aria-hidden",String(tab!=="sadaqah"));
  if(tab!=="prayer")document.body.classList.add(tab+"-active");
  if(tab==="hadith")loadDailyHadith();if(tab==="quran")renderQuranTracker();if(tab==="sadaqah")renderSadaqahTracker();updateTabIndicators();
+ const entering=tab==="prayer"?[$("performancePanel"),$("prayerPanel")]:[$(tab+"Screen")];
+ entering.filter(Boolean).forEach(node=>{node.classList.remove("tab-slide-in-next","tab-slide-in-prev");void node.offsetWidth;node.classList.add(animationDirection>=0?"tab-slide-in-next":"tab-slide-in-prev");node.addEventListener("animationend",()=>node.classList.remove("tab-slide-in-next","tab-slide-in-prev"),{once:true});});
 }
 function openHadith(){setMainTab("hadith");}
 function closeHadith(){setMainTab("prayer");}
@@ -658,7 +670,7 @@ function closeHadith(){setMainTab("prayer");}
   if(document.querySelector(".history-screen.open")||document.querySelector(".menu-panel.open")||document.querySelector(".file-manager-screen.open")||document.querySelector(".saved-timetables-screen.open"))return;
   const active=document.querySelector(".app-tab.active"),current=active?tabs.findIndex(name=>active.id===name+"Tab"):0;
   const next=current+(dx<0?1:-1);
-  if(next>=0&&next<tabs.length)setMainTab(tabs[next]);
+  if(next>=0&&next<tabs.length){tabSwipeDirection=dx<0?1:-1;setMainTab(tabs[next]);}
  },{passive:true});
 })();
 
