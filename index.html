@@ -64,6 +64,20 @@ input[type=file]{display:none}.btn,.file-label{border:0;display:inline-flex;alig
 @media(max-width:490px){.hadith-score-top{align-items:flex-start;flex-direction:column}.hadith-score-stats{width:100%}.hadith-score-stat{flex:1}.hadith-arabic{font-size:20px}}
 
 
+/* Quran and Sadaqah tracker */
+.feature-screen{display:none;position:static;background:transparent;padding:0;margin:0}
+.feature-screen.open{display:block}.feature-wrap{width:min(780px,100%);margin:0 auto}.feature-header{margin:0 0 14px}.feature-header h2{font-size:22px;margin:0}.feature-header p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.feature-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 5px 18px rgba(24,55,40,.04)}
+.feature-card-title{font-size:13px;font-weight:900;margin-bottom:10px}.feature-label{display:block;font-size:11px;font-weight:800;color:#52675b;margin:10px 0 6px}
+.feature-input{display:block;width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:#fbfdfb;color:var(--ink);font:inherit;font-size:13px}
+.feature-hint{font-size:10px;color:var(--muted);line-height:1.5;margin-top:7px}
+.quran-progress-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.quran-progress-stat{padding:11px 8px;border-radius:11px;background:#f0f7f2;text-align:center}.quran-progress-stat strong{display:block;font-size:21px;color:var(--green)}.quran-progress-stat span{font-size:9px;color:var(--muted)}
+.quran-target{padding:12px;border-radius:11px;background:#f5f8f5;margin-top:10px;font-size:12px;line-height:1.6}.quran-target strong{color:var(--green)}.quran-points{font-size:25px;font-weight:900;margin-top:8px}.quran-points.negative{color:#b42318}.quran-points.positive{color:var(--green)}
+.juz-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.juz-row{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fbfdfb;font-size:11px}.juz-row.done{background:#eff8f1;border-color:#b9ddc4}.juz-row input{width:18px;height:18px;accent-color:var(--green)}.juz-copy{min-width:0;flex:1}.juz-copy strong{display:block;font-size:11px}.juz-copy small{display:block;color:var(--muted);font-size:9px;margin-top:3px}.juz-tick{font-size:10px;color:var(--green);font-weight:900}
+.feature-history{display:grid;gap:7px}.feature-history-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #edf2ee;font-size:11px}.feature-history-row:first-child{border-top:0}.feature-history-row small{display:block;color:var(--muted);font-size:9px;margin-top:3px}.feature-empty{padding:15px;text-align:center;color:var(--muted);font-size:11px}
+.sadaqah-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}.sadaqah-stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 7px;text-align:center}.sadaqah-stat strong{display:block;font-size:17px;color:var(--green)}.sadaqah-stat span{font-size:9px;color:var(--muted)}.sadaqah-form .btn{width:100%;margin-top:13px}
+body.hadith-active #performancePanel,body.hadith-active #prayerPanel,body.hadith-active footer,body.quran-active #performancePanel,body.quran-active #prayerPanel,body.quran-active #hadithScreen,body.quran-active footer,body.sadaqah-active #performancePanel,body.sadaqah-active #prayerPanel,body.sadaqah-active #hadithScreen,body.sadaqah-active footer{display:none}
+@media(max-width:490px){.app-tabs{gap:3px}.app-tab{padding:10px 4px;font-size:10px;gap:4px}.app-tab span{font-size:13px}.juz-list{grid-template-columns:1fr}.quran-progress-grid{gap:5px}.quran-progress-stat{padding:9px 4px}.quran-progress-stat strong{font-size:18px}.sadaqah-stat strong{font-size:14px}}
 .install-app-btn{position:absolute;right:0;top:0;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--green);padding:9px 11px;font-size:11px;font-weight:850;cursor:pointer;box-shadow:0 5px 18px rgba(24,55,40,.08)}
 .install-app-btn[hidden]{display:none!important}
 /* Main app navigation: Prayer and Hadith are first-class tabs, not menu items */
@@ -228,6 +242,8 @@ h1{flex:0 0 auto;font-size:clamp(15px,3.6vw,20px);line-height:1.1;letter-spacing
 <nav class="app-tabs" aria-label="Main sections">
   <button class="app-tab active" id="prayerTab" type="button" aria-current="page"><span>☾</span> Prayer</button>
   <button class="app-tab" id="hadithTab" type="button"><span>📖</span> Hadith</button>
+  <button class="app-tab" id="quranTab" type="button"><span>📚</span> Quran</button>
+  <button class="app-tab" id="sadaqahTab" type="button"><span>🤲</span> Sadaqah</button>
 </nav>
 
 <section class="panel performance-panel" id="performancePanel">
@@ -258,6 +274,44 @@ h1{flex:0 0 auto;font-size:clamp(15px,3.6vw,20px);line-height:1.1;letter-spacing
     <div class="hadith-history-card"><h3 class="hadith-history-title">Your Hadith History</h3><div id="hadithHistoryList"><div class="hadith-empty">Your read history will appear here.</div></div></div>
   </div>
 </section>
+<section class="feature-screen" id="quranScreen" aria-hidden="true">
+  <div class="feature-wrap">
+    <div class="feature-header"><div><h2>Quran Reading Tracker</h2><p>One Juz per day · Track your 30-Juz completion</p></div></div>
+    <div class="feature-card">
+      <div class="feature-card-title">Your reading plan</div>
+      <label class="feature-label" for="quranStartDate">Plan start date</label>
+      <input class="feature-input" id="quranStartDate" type="date">
+      <div class="feature-hint">Default plan: 1 Juz per day for 30 days. You can change the start date.</div>
+    </div>
+    <div class="feature-card quran-progress-card" id="quranProgress"></div>
+    <div class="feature-card">
+      <div class="feature-card-title">All 30 Juz</div>
+      <div class="feature-hint">Tick each Juz after you finish reading it. Completion date and time are saved automatically.</div>
+      <div class="juz-list" id="juzList"></div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-card-title">Reading history</div>
+      <div id="quranHistory" class="feature-history"></div>
+    </div>
+  </div>
+</section>
+<section class="feature-screen" id="sadaqahScreen" aria-hidden="true">
+  <div class="feature-wrap">
+    <div class="feature-header"><div><h2>Sadaqah Tracker</h2><p>Record your charity and review your giving history</p></div></div>
+    <div class="sadaqah-summary" id="sadaqahSummary"></div>
+    <form class="feature-card sadaqah-form" id="sadaqahForm">
+      <div class="feature-card-title">Add Sadaqah</div>
+      <label class="feature-label" for="sadaqahAmount">Amount (₹)</label>
+      <input class="feature-input" id="sadaqahAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount" required>
+      <label class="feature-label" for="sadaqahCategory">Category</label>
+      <select class="feature-input" id="sadaqahCategory"><option>Cash</option><option>Food</option><option>Clothing</option><option>Helping someone</option><option>Other</option></select>
+      <label class="feature-label" for="sadaqahNote">Note (optional)</label>
+      <input class="feature-input" id="sadaqahNote" type="text" maxlength="120" placeholder="Short note">
+      <button class="btn" type="submit">＋ Save Sadaqah</button>
+    </form>
+    <div class="feature-card"><div class="feature-card-title">Sadaqah history</div><div id="sadaqahHistory" class="feature-history"></div></div>
+  </div>
+</section>
 <section class="file-manager-screen" id="fileManagerScreen" aria-hidden="true">
 <div class="fm-header"><button class="history-back" id="closeFileManager">← Back</button><div><h2>File Manager</h2><p id="fmFolderLabel">Prayer Time /</p></div></div>
 <div class="fm-toolbar"><button class="btn" id="fmConnect">📁 Choose folder</button><button class="btn secondary" id="fmRefresh">↻ Refresh</button><button class="btn secondary" id="fmNewFolder">＋ New folder</button><button class="btn secondary" id="fmBackup">↧ Sync backup</button></div>
@@ -278,9 +332,9 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.
 
 // Backup export/import keeps local prayer and Hadith records portable between file:// and HTTPS origins.
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
-$("exportAppBackup").addEventListener("click",()=>{const payload={app:"Prayer Time",version:1,exportedAt:new Date().toISOString(),completions:getCompletions(),missedReasons:getMissedReasons(),hadithHistory:hadithHistory(),hadithCurrent:readJson(HADITH_CURRENT_KEY,{}),hadithMeta:readJson(HADITH_META_KEY,{})};downloadBlob(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),"Prayer_Time_App_Backup_"+localDayKey()+".json");menuPanel.classList.remove("open");});
+$("exportAppBackup").addEventListener("click",()=>{const payload={app:"Prayer Time",version:1,exportedAt:new Date().toISOString(),completions:getCompletions(),missedReasons:getMissedReasons(),hadithHistory:hadithHistory(),hadithCurrent:readJson(HADITH_CURRENT_KEY,{}),hadithMeta:readJson(HADITH_META_KEY,{}),quranTracker:readJson(QURAN_TRACKER_KEY,{startDate:"",completed:{}}),sadaqahEntries:readJson(SADAQAH_KEY,[])};downloadBlob(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),"Prayer_Time_App_Backup_"+localDayKey()+".json");menuPanel.classList.remove("open");});
 $("importAppBackup").addEventListener("click",()=>$("appBackupInput").click());
-$("appBackupInput").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||typeof data!=="object"||(!data.completions&&!data.hadithHistory))throw new Error("This JSON does not look like a Prayer Time backup.");if(data.completions)localStorage.setItem(COMPLETION_KEY,JSON.stringify(data.completions));if(data.missedReasons)saveMissedReasons(data.missedReasons);if(data.hadithHistory)localStorage.setItem(HADITH_HISTORY_KEY,JSON.stringify(data.hadithHistory));if(data.hadithCurrent)localStorage.setItem(HADITH_CURRENT_KEY,JSON.stringify(data.hadithCurrent));if(data.hadithMeta)localStorage.setItem(HADITH_META_KEY,JSON.stringify(data.hadithMeta));updatePerformance();renderCompletedPrayers();renderHadithHistory();updateHadithScore();if(activeRecords.length)render(activeRecords);alert("Backup imported successfully. Prayer and Hadith history restored.");}catch(err){alert("Backup import failed: "+err.message);}finally{e.target.value="";}});
+$("appBackupInput").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||typeof data!=="object"||(!data.completions&&!data.hadithHistory&&!data.quranTracker&&!data.sadaqahEntries))throw new Error("This JSON does not look like a Prayer Time backup.");if(data.completions)localStorage.setItem(COMPLETION_KEY,JSON.stringify(data.completions));if(data.missedReasons)saveMissedReasons(data.missedReasons);if(data.hadithHistory)localStorage.setItem(HADITH_HISTORY_KEY,JSON.stringify(data.hadithHistory));if(data.hadithCurrent)localStorage.setItem(HADITH_CURRENT_KEY,JSON.stringify(data.hadithCurrent));if(data.hadithMeta)localStorage.setItem(HADITH_META_KEY,JSON.stringify(data.hadithMeta));if(data.quranTracker)saveJson(QURAN_TRACKER_KEY,data.quranTracker);if(data.sadaqahEntries)saveJson(SADAQAH_KEY,data.sadaqahEntries);renderQuranTracker();renderSadaqahTracker();updatePerformance();renderCompletedPrayers();renderHadithHistory();updateHadithScore();if(activeRecords.length)render(activeRecords);alert("Backup imported successfully. Prayer and Hadith history restored.");}catch(err){alert("Backup import failed: "+err.message);}finally{e.target.value="";}});
 
 
 
@@ -301,6 +355,8 @@ $("openSavedTimetables").addEventListener("click",openSavedTimetables);
 $("closeSavedTimetables").addEventListener("click",closeSavedTimetables);
 $("hadithTab").addEventListener("click",openHadith);
 $("prayerTab").addEventListener("click",closeHadith);
+$("quranTab").addEventListener("click",()=>setMainTab("quran"));
+$("sadaqahTab").addEventListener("click",()=>setMainTab("sadaqah"));
 
 $("closeHistory").addEventListener("click",closeHistory);
 ["historySearch","historyStatusFilter","historyPrayerFilter","historyReasonFilter"].forEach(id=>$(id).addEventListener(id==="historySearch"?"input":"change",renderCompletedPrayers));
@@ -561,8 +617,61 @@ async function loadDailyHadith(){
  if(prayerRootHandle)syncHadithFolder().catch(err=>console.warn("Hadith folder sync failed",err));
 }
 
-function openHadith(){closeHistory();$("fileManagerScreen").classList.remove("open");menuPanel.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");document.body.classList.add("hadith-active");$("hadithScreen").classList.add("open");$("hadithScreen").setAttribute("aria-hidden","false");$("hadithTab").classList.add("active");$("hadithTab").setAttribute("aria-current","page");$("prayerTab").classList.remove("active");$("prayerTab").removeAttribute("aria-current");loadDailyHadith();}
-function closeHadith(){$("hadithScreen").classList.remove("open");$("hadithScreen").setAttribute("aria-hidden","true");document.body.classList.remove("hadith-active");$("prayerTab").classList.add("active");$("prayerTab").setAttribute("aria-current","page");$("hadithTab").classList.remove("active");$("hadithTab").removeAttribute("aria-current");}
+function setMainTab(tab){
+ closeHistory();closeSavedTimetables();closeFileManager();menuPanel.classList.remove("open");syncMenuButton();document.body.style.overflow="";
+ document.body.classList.remove("hadith-active","quran-active","sadaqah-active");
+ ["prayer","hadith","quran","sadaqah"].forEach(name=>{const button=$(name+"Tab");if(button){button.classList.toggle("active",name===tab);if(name===tab)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");}});
+ $("hadithScreen").classList.toggle("open",tab==="hadith");$("hadithScreen").setAttribute("aria-hidden",String(tab!=="hadith"));
+ $("quranScreen").classList.toggle("open",tab==="quran");$("quranScreen").setAttribute("aria-hidden",String(tab!=="quran"));
+ $("sadaqahScreen").classList.toggle("open",tab==="sadaqah");$("sadaqahScreen").setAttribute("aria-hidden",String(tab!=="sadaqah"));
+ if(tab!=="prayer")document.body.classList.add(tab+"-active");
+ if(tab==="hadith")loadDailyHadith();if(tab==="quran")renderQuranTracker();if(tab==="sadaqah")renderSadaqahTracker();
+}
+function openHadith(){setMainTab("hadith");}
+function closeHadith(){setMainTab("prayer");}
+
+// Quran 30-Juz reading plan and Sadaqah tracker. All records stay in local storage.
+const QURAN_TRACKER_KEY="quranJuzTrackerV1",SADAQAH_KEY="sadaqahEntriesV1";
+function quranTracker(){return readJson(QURAN_TRACKER_KEY,{startDate:localDayKey(),completed:{}});}
+function formatSavedDate(iso){const d=new Date(iso);return d.toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});}
+function renderQuranTracker(){
+ const data=quranTracker(),start=$("quranStartDate");if(!start)return;
+ if(!data.startDate)data.startDate=localDayKey();
+ start.value=data.startDate;
+ const todayKey=localDayKey(),today=new Date(todayKey+"T00:00:00"),planStart=new Date(data.startDate+"T00:00:00");
+ const elapsed=Math.max(0,Math.floor((today-planStart)/86400000));
+ const target=Math.min(30,elapsed+1);
+ let consecutive=0;for(let i=1;i<=30;i++){if(data.completed[i])consecutive=i;else break;}
+ const total=Object.keys(data.completed||{}).filter(k=>data.completed[k]).length;
+ const points=consecutive-target;
+ const targetText=target<=30?"Juz "+target:"All 30 Juz";
+ $("quranProgress").innerHTML=`<div class="quran-progress-grid"><div class="quran-progress-stat"><strong>${consecutive}/30</strong><span>Completed in order</span></div><div class="quran-progress-stat"><strong>${total}/30</strong><span>Total ticks</span></div><div class="quran-progress-stat"><strong>${target}/30</strong><span>Today's target</span></div></div><div class="quran-target"><strong>Today · ${today.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})</strong><br>Target to finish today: <strong>${targetText}</strong><br>Completed up to: <strong>${consecutive? "Juz "+consecutive:"Not started yet"}</strong><div class="quran-points ${points>0?"positive":points<0?"negative":""}">${points>0?"＋":""}${points} points</div><div class="feature-hint">${points===0?"On schedule — you are exactly at today's target.":points>0?"Ahead by "+points+" Juz. Great progress!":"Behind by "+Math.abs(points)+" Juz. You can catch up at your own pace."} Points compare your consecutive completed Juz with today's one-Juz-per-day target.</div></div>`;
+ const list=$("juzList");list.innerHTML="";
+ for(let i=1;i<=30;i++){
+  const row=document.createElement("label");row.className="juz-row"+(data.completed[i]?" done":"");
+  const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!data.completed[i];cb.setAttribute("aria-label","Juz "+i+" completed");
+  cb.addEventListener("change",()=>{const latest=quranTracker();if(cb.checked)latest.completed[i]=new Date().toISOString();else delete latest.completed[i];saveJson(QURAN_TRACKER_KEY,latest);renderQuranTracker();if(prayerRootHandle)syncPrayerFiles().catch(console.warn);});
+  const copy=document.createElement("span");copy.className="juz-copy";const name=document.createElement("strong");name.textContent="Juz "+i;const stamp=document.createElement("small");stamp.textContent=data.completed[i]?"Completed · "+formatSavedDate(data.completed[i]):"Not completed yet";copy.append(name,stamp);
+  const tick=document.createElement("span");tick.className="juz-tick";tick.textContent=data.completed[i]?"✓":"";
+  row.append(cb,copy,tick);list.append(row);
+ }
+ const history=$("quranHistory"),entries=Object.keys(data.completed||{}).filter(k=>data.completed[k]).sort((a,b)=>Number(b)-Number(a));
+ history.innerHTML=entries.length?"":"<div class='feature-empty'>Your completed Juz history will appear here.</div>";
+ entries.forEach(k=>{const row=document.createElement("div");row.className="feature-history-row";const left=document.createElement("span");left.textContent="Juz "+k;const right=document.createElement("small");right.textContent=formatSavedDate(data.completed[k]);row.append(left,right);history.append(row);});
+}
+$("quranStartDate").addEventListener("change",()=>{const value=$("quranStartDate").value;if(!value)return;const data=quranTracker();data.startDate=value;saveJson(QURAN_TRACKER_KEY,data);renderQuranTracker();if(prayerRootHandle)syncPrayerFiles().catch(console.warn);});
+function sadaqahEntries(){return readJson(SADAQAH_KEY,[]);}
+function renderSadaqahTracker(){
+ const entries=sadaqahEntries().slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)),now=new Date(),today=localDayKey(),month=today.slice(0,7);
+ const sum=items=>items.reduce((n,x)=>n+Number(x.amount||0),0);
+ const todayTotal=sum(entries.filter(x=>(x.createdAt||"").slice(0,10)===today)),monthTotal=sum(entries.filter(x=>(x.createdAt||"").slice(0,7)===month)),allTotal=sum(entries);
+ $("sadaqahSummary").innerHTML=`<div class="sadaqah-stat"><strong>₹${todayTotal.toFixed(2)}</strong><span>Today</span></div><div class="sadaqah-stat"><strong>₹${monthTotal.toFixed(2)}</strong><span>This month</span></div><div class="sadaqah-stat"><strong>₹${allTotal.toFixed(2)}</strong><span>Total given</span></div>`;
+ const host=$("sadaqahHistory");host.innerHTML="";
+ if(!entries.length){host.innerHTML='<div class="feature-empty">No Sadaqah entries yet. Add your first record above.</div>';return;}
+ entries.forEach(entry=>{const row=document.createElement("div");row.className="feature-history-row";const left=document.createElement("div");const title=document.createElement("strong");title.textContent="₹"+Number(entry.amount).toFixed(2)+" · "+(entry.category||"Sadaqah");const note=document.createElement("small");note.textContent=(entry.note?entry.note+" · ":"")+formatSavedDate(entry.createdAt);left.append(title,note);const remove=document.createElement("button");remove.type="button";remove.className="btn danger";remove.style.padding="7px 9px";remove.textContent="Delete";remove.addEventListener("click",()=>{if(!confirm("Delete this Sadaqah record?"))return;saveJson(SADAQAH_KEY,sadaqahEntries().filter(x=>x.id!==entry.id));renderSadaqahTracker();if(prayerRootHandle)syncPrayerFiles().catch(console.warn);});row.append(left,remove);host.append(row);});
+}
+$("sadaqahForm").addEventListener("submit",e=>{e.preventDefault();const amount=Number($("sadaqahAmount").value);if(!Number.isFinite(amount)||amount<=0){alert("Enter a valid amount.");return;}const entries=sadaqahEntries();entries.push({id:"sad-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),amount:Number(amount.toFixed(2)),category:$("sadaqahCategory").value,note:$("sadaqahNote").value.trim(),createdAt:new Date().toISOString()});saveJson(SADAQAH_KEY,entries);$("sadaqahForm").reset();renderSadaqahTracker();if(prayerRootHandle)syncPrayerFiles().catch(console.warn);});
+renderQuranTracker();renderSadaqahTracker();
 
 function updatePerformance(){
   if(!activeRecords.length){$("performanceScore").textContent="—%";$("performanceCompleted").textContent="0";$("performanceMissed").textContent="0";$("performanceBar").style.width="0%";$("performanceMonth").textContent="MONTHLY SCORE";return;}
@@ -670,7 +779,7 @@ async function choosePrayerFolder(){if(!window.showDirectoryPicker){alert("Direc
 async function ensurePrayerFolder(){if(!prayerRootHandle)prayerRootHandle=await readFolderHandle();if(!prayerRootHandle)return false;try{return await fsPermission(prayerRootHandle);}catch{return false;}}
 async function writeFsFile(dir,name,blob){let f=await dir.getFileHandle(name,{create:true}),w=await f.createWritable();await w.write(blob);await w.close();}
 async function syncHadithFolder(){if(!prayerRootHandle||!(await ensurePrayerFolder()))return false;const dir=await prayerRootHandle.getDirectoryHandle("Hadith",{create:true});const history=hadithHistory(),current=readJson(HADITH_CURRENT_KEY,{}),now=new Date(),mk=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");if(current.hadith){const day=current.date||localDayKey();await writeFsFile(dir,"Daily_Hadith_"+day+".json",new Blob([JSON.stringify({date:day,...current.hadith},null,2)],{type:"application/json"}));}await writeFsFile(dir,"Hadith_History.json",new Blob([JSON.stringify({exportedAt:now.toISOString(),history},null,2)],{type:"application/json"}));await writeFsFile(dir,"Hadith_Backup_"+mk+".json",new Blob([JSON.stringify({version:1,exportedAt:now.toISOString(),current,history,meta:readJson(HADITH_META_KEY,{})},null,2)],{type:"application/json"}));return true;}
-async function syncPrayerFiles(){if(!(await ensurePrayerFolder())){alert("First connect a device folder.");return;}let td=await prayerRootHandle.getDirectoryHandle("Timetables",{create:true}),rd=await prayerRootHandle.getDirectoryHandle("Prayer Records",{create:true}),pd=await prayerRootHandle.getDirectoryHandle("Reports",{create:true}),bd=await prayerRootHandle.getDirectoryHandle("Backup",{create:true});let pdfs=await dbAction("readonly","all");for(let p of pdfs){let n=(p.name||"timetable.pdf").replace(/[\\\\/:*?"<>|]/g,"_");await writeFsFile(td,n,new Blob([p.data],{type:"application/pdf"}));}let data=getCompletions(),now=new Date(),mk=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");await writeFsFile(rd,mk+".json",new Blob([JSON.stringify({month:mk,completions:data,missedReasons:getMissedReasons()},null,2)],{type:"application/json"}));await syncHadithFolder();await writeFsFile(pd,"Prayer_History.json",new Blob([JSON.stringify({exportedAt:now.toISOString(),timetableEntries:activeRecords,completions:data,missedReasons:getMissedReasons()},null,2)],{type:"application/json"}));await writeFsFile(bd,"Prayer_Time_Backup_"+mk+".json",new Blob([JSON.stringify({version:1,exportedAt:now.toISOString(),completions:data,missedReasons:getMissedReasons(),hadithHistory:hadithHistory(),pdfNames:pdfs.map(x=>x.name)},null,2)],{type:"application/json"}));await renderFileManager();$("status").textContent="Prayer files synced to your device folder.";}
+async function syncPrayerFiles(){if(!(await ensurePrayerFolder())){alert("First connect a device folder.");return;}let td=await prayerRootHandle.getDirectoryHandle("Timetables",{create:true}),rd=await prayerRootHandle.getDirectoryHandle("Prayer Records",{create:true}),pd=await prayerRootHandle.getDirectoryHandle("Reports",{create:true}),bd=await prayerRootHandle.getDirectoryHandle("Backup",{create:true});let pdfs=await dbAction("readonly","all");for(let p of pdfs){let n=(p.name||"timetable.pdf").replace(/[\\\\/:*?"<>|]/g,"_");await writeFsFile(td,n,new Blob([p.data],{type:"application/pdf"}));}let data=getCompletions(),now=new Date(),mk=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");await writeFsFile(rd,mk+".json",new Blob([JSON.stringify({month:mk,completions:data,missedReasons:getMissedReasons()},null,2)],{type:"application/json"}));await syncHadithFolder();await writeFsFile(rd,"Quran_Reading_Tracker.json",new Blob([JSON.stringify({exportedAt:now.toISOString(),...quranTracker()},null,2)],{type:"application/json"}));await writeFsFile(rd,"Sadaqah_History.json",new Blob([JSON.stringify({exportedAt:now.toISOString(),entries:sadaqahEntries()},null,2)],{type:"application/json"}));await writeFsFile(pd,"Prayer_History.json",new Blob([JSON.stringify({exportedAt:now.toISOString(),timetableEntries:activeRecords,completions:data,missedReasons:getMissedReasons()},null,2)],{type:"application/json"}));await writeFsFile(bd,"Prayer_Time_Backup_"+mk+".json",new Blob([JSON.stringify({version:1,exportedAt:now.toISOString(),completions:data,missedReasons:getMissedReasons(),hadithHistory:hadithHistory(),pdfNames:pdfs.map(x=>x.name)},null,2)],{type:"application/json"}));await renderFileManager();$("status").textContent="Prayer files synced to your device folder.";}
 function openFileManager(){menuPanel.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");$("fileManagerScreen").classList.add("open");$("fileManagerScreen").setAttribute("aria-hidden","false");document.body.style.overflow="hidden";renderFileManager();}
 function closeFileManager(){$("fileManagerScreen").classList.remove("open");$("fileManagerScreen").setAttribute("aria-hidden","true");document.body.style.overflow="";}
 async function renderFileManager(){let host=$("fmList");host.innerHTML="";if(!(await ensurePrayerFolder())){host.innerHTML='<div class="fm-empty">No device folder connected. Tap “Choose folder”.</div>';$("fmLocation").textContent="Folder not connected";$("fmFolderLabel").textContent="Prayer Time /";return;}if(!fmCurrentHandle){fmCurrentHandle=prayerRootHandle;fmPath=[];}$("fmLocation").textContent="Connected folder: "+prayerRootHandle.name;$("fmFolderLabel").textContent=prayerRootHandle.name+" / "+fmPath.join(" / ");let entries=[];for await(let [name,handle] of fmCurrentHandle.entries())entries.push({name,handle});entries.sort((a,b)=>(a.handle.kind===b.handle.kind?0:a.handle.kind==="directory"?-1:1)||a.name.localeCompare(b.name));if(fmPath.length){let up=document.createElement("div");up.className="fm-item";up.innerHTML='<span class="fm-item-icon">↩</span><div class="fm-item-copy"><strong>Go to parent folder</strong></div>';up.onclick=async()=>{fmPath.pop();fmCurrentHandle=prayerRootHandle;for(let part of fmPath)fmCurrentHandle=await fmCurrentHandle.getDirectoryHandle(part);renderFileManager();};host.append(up);}if(!entries.length){let e=document.createElement("div");e.className="fm-empty";e.textContent="This folder is empty.";host.append(e);}for(let x of entries){let row=document.createElement("div");row.className="fm-item";let ic=document.createElement("span");ic.className="fm-item-icon";ic.textContent=x.handle.kind==="directory"?"📁":(x.name.toLowerCase().endsWith(".pdf")?"📕":"📄");let cp=document.createElement("div");cp.className="fm-item-copy";let strong=document.createElement("strong");strong.textContent=x.name;let small=document.createElement("small");small.textContent=x.handle.kind==="directory"?"Folder":"File";cp.append(strong,small);let acts=document.createElement("div");acts.className="fm-item-actions";if(x.handle.kind==="directory"){let b=document.createElement("button");b.textContent="Open";b.onclick=()=>{fmCurrentHandle=x.handle;fmPath.push(x.name);renderFileManager();};acts.append(b);}else{let b=document.createElement("button");b.textContent="Download";b.onclick=async()=>{let f=await x.handle.getFile(),u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=x.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200);};acts.append(b);}let del=document.createElement("button");del.textContent="Delete";del.className="fm-delete";del.onclick=async()=>{if(confirm("Delete "+x.name+"?")){await fmCurrentHandle.removeEntry(x.name,{recursive:x.handle.kind==="directory"});renderFileManager();}};acts.append(del);row.append(ic,cp,acts);host.append(row);}}
