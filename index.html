@@ -200,7 +200,7 @@ h1{flex:0 0 auto;font-size:clamp(15px,3.6vw,20px);line-height:1.1;letter-spacing
   .performance-panel .section-head h2{font-size:12px!important}
 }
 
-.menu-upload-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:13px}.menu-upload-actions .menu-upload{width:100%;margin:0;min-width:0;padding:11px 12px;border-radius:11px;justify-content:flex-start;gap:10px;background:#176b4b;color:#fff}.menu-upload-actions .upload-plus{flex:0 0 30px;width:30px;height:30px;border-radius:8px;background:#ffffff25}.menu-upload-copy{display:block;min-width:0;text-align:left}.menu-upload-copy strong,.menu-upload-copy small{display:block;text-align:left}.menu-upload-copy strong{font-size:11px;font-weight:850}.menu-upload-copy small{font-size:9px;font-weight:500;opacity:.85;margin-top:3px}.menu-panel #hadithPdfStatus{margin-top:7px;font-size:10px;line-height:1.4}</style>
+.menu-upload-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:13px}.menu-upload-actions .menu-upload{width:100%;margin:0;min-width:0;padding:11px 12px;border-radius:11px;justify-content:flex-start;gap:10px;background:#176b4b;color:#fff}.menu-upload-actions .upload-plus{flex:0 0 30px;width:30px;height:30px;border-radius:8px;background:#ffffff25}.menu-upload-copy{display:block;min-width:0;text-align:left}.menu-upload-copy strong,.menu-upload-copy small{display:block;text-align:left}.menu-upload-copy strong{font-size:11px;font-weight:850}.menu-upload-copy small{font-size:9px;font-weight:500;opacity:.85;margin-top:3px}</style>
 </head>
 <body>
 <main class="wrap">
@@ -464,8 +464,8 @@ async function tamilQuranMcp(method,params={}){
 function fieldFrom(obj,keys){for(const key of keys){const v=obj?.[key];if(typeof v==="string"&&v.trim())return v.trim();}return "";}
 function normalizeTamilQuranHadith(raw,number){
  const d=raw?.hadith||raw?.data?.hadith||raw?.data||raw?.result||raw;
- const arabic=fieldFrom(d,["arabic","arabic_text","text_ar","hadith_arabic","matn_arabic"]);
- const tamil=fieldFrom(d,["tamil","tamil_text","text_ta","hadith_tamil","translation_tamil","text"]);
+ const arabic=fieldFrom(d,["arabic","arabic_text","text_ar","hadith_arabic","matn_arabic","arabic_matn"]);
+ const tamil=fieldFrom(d,["tamil","tamil_text","text_ta","hadith_tamil","translation_tamil","tamil_translation","translation_ta"]);
  const grade=fieldFrom(d,["grade","grading","status"]);
  const ref=d?.number||d?.hadith_number||d?.hadith_no||number;
  if(!arabic||!tamil)throw new Error("Source-la Arabic/Tamil rendu text-um kidaikkala. Retry pannunga.");
