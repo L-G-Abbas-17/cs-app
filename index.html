@@ -209,7 +209,6 @@ h1{flex:0 0 auto;font-size:clamp(15px,3.6vw,20px);line-height:1.1;letter-spacing
 <div class="menu-group-label">TIMETABLE</div>
 <select id="pdfSelect" aria-label="Choose a saved PDF"><option value="">No saved PDFs yet</option></select>
 <button class="menu-nav" id="openSavedTimetables" type="button"><span class="menu-nav-icon">▤</span><span class="menu-nav-copy">Saved timetables<small>View and manage uploaded prayer PDFs</small></span><span class="menu-nav-arrow">›</span></button>
-<button class="menu-nav" id="openSavedHadith" type="button"><span class="menu-nav-icon">📖</span><span class="menu-nav-copy">Saved Hadith PDFs<small>View and manage uploaded Hadith collections</small></span><span class="menu-nav-arrow">›</span></button>
 <div class="menu-group-label">PRAYER MANAGEMENT</div>
 <button class="menu-nav" id="openCompleted" type="button"><span class="menu-nav-icon">▦</span><span class="menu-nav-copy">Prayer history<small>Review completed and missed prayers</small></span><span class="menu-nav-arrow">›</span></button>
 <button class="menu-nav" id="openFileManager" type="button"><span class="menu-nav-icon">▤</span><span class="menu-nav-copy">File manager<small id="folderConnectionText">Connect or manage your app folder</small></span><span class="menu-nav-arrow">›</span></button>
@@ -223,11 +222,8 @@ h1{flex:0 0 auto;font-size:clamp(15px,3.6vw,20px);line-height:1.1;letter-spacing
 <div class="menu-footer"><span>Data is saved on this device</span></div>
 <div class="menu-upload-actions">
 <label class="file-label menu-upload" for="pdfFile" aria-label="Upload Prayer Timetable PDF" title="Upload Prayer Timetable PDF"><span class="upload-plus">＋</span><span class="menu-upload-copy"><strong>Prayer Timetable PDF</strong><small>Upload prayer timings</small></span></label>
-<label class="file-label menu-upload" for="hadithPdfInput" aria-label="Upload Hadith PDF" title="Upload Hadith PDF"><span class="upload-plus">＋</span><span class="menu-upload-copy"><strong>Hadith PDF</strong><small>Upload Hadith collection</small></span></label>
 </div>
 <input id="pdfFile" type="file" accept="application/pdf,.pdf">
-<input id="hadithPdfInput" type="file" accept="application/pdf,.pdf" hidden>
-<div class="hadith-status" id="hadithPdfStatus">Hadith PDF not uploaded yet.</div>
 <button class="btn danger" id="deleteBtn" type="button" style="display:none">Delete selected</button><p id="fileName">Upload a PDF to get started.</p></div></div></div></header>
 <nav class="app-tabs" aria-label="Main sections">
   <button class="app-tab active" id="prayerTab" type="button" aria-current="page"><span>☾</span> Prayer</button>
@@ -253,10 +249,6 @@ h1{flex:0 0 auto;font-size:clamp(15px,3.6vw,20px);line-height:1.1;letter-spacing
 <section class="history-screen" id="savedTimetablesScreen" aria-hidden="true">
   <div class="history-header"><button class="history-back" id="closeSavedTimetables" type="button">← Back</button><div><h2>Saved Timetables</h2><p>View, select or delete your saved prayer PDFs</p></div></div>
   <div class="saved-pdfs saved-timetable-page-list" id="savedPdfList"><div class="saved-empty">No PDFs uploaded yet.</div></div>
-</section>
-<section class="history-screen" id="savedHadithScreen" aria-hidden="true">
-  <div class="history-header"><button class="history-back" id="closeSavedHadith" type="button">← Back</button><div><h2>Saved Hadith PDFs</h2><p>View, select or delete your uploaded Hadith collections</p></div></div>
-  <div class="saved-pdfs saved-timetable-page-list" id="savedHadithPdfList"><div class="saved-empty">No Hadith PDFs uploaded yet.</div></div>
 </section>
 <section class="hadith-screen" id="hadithScreen" aria-hidden="true">
   <div class="hadith-wrap">
@@ -306,12 +298,8 @@ $("openCompleted").addEventListener("click",()=>{menuPanel.classList.remove("ope
 function openSavedTimetables(){menuPanel.classList.remove("open");syncMenuButton();$("savedTimetablesScreen").classList.add("open");$("savedTimetablesScreen").setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}
 function closeSavedTimetables(){$("savedTimetablesScreen").classList.remove("open");$("savedTimetablesScreen").setAttribute("aria-hidden","true");document.body.style.overflow="";}
 $("openSavedTimetables").addEventListener("click",openSavedTimetables);
-$("openSavedHadith").addEventListener("click",async()=>{menuPanel.classList.remove("open");syncMenuButton();$("savedHadithScreen").classList.add("open");$("savedHadithScreen").setAttribute("aria-hidden","false");document.body.style.overflow="hidden";await renderSavedHadithPdfs();});
-$("closeSavedHadith").addEventListener("click",()=>{$("savedHadithScreen").classList.remove("open");$("savedHadithScreen").setAttribute("aria-hidden","true");document.body.style.overflow="";});
-
 $("closeSavedTimetables").addEventListener("click",closeSavedTimetables);
 $("hadithTab").addEventListener("click",openHadith);
-$("hadithPdfInput").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{$("hadithPdfStatus").textContent="Reading Hadith PDF…";const entries=await extractHadithCorpus(file);await saveHadithCorpus(entries,file.name);const dayKey=localDayKey();localStorage.removeItem(HADITH_CURRENT_KEY);$("hadithPdfStatus").textContent="Saved "+file.name+" · "+entries.length.toLocaleString()+" Hadith entries.";await renderSavedHadithPdfs();await loadDailyHadith();alert("Hadith PDF saved successfully! Daily Hadith is now selected from this PDF.");}catch(err){$("hadithPdfStatus").textContent="PDF import failed: "+err.message;alert("Hadith PDF import failed: "+err.message);}finally{e.target.value="";}});
 $("prayerTab").addEventListener("click",closeHadith);
 
 $("closeHistory").addEventListener("click",closeHistory);
@@ -457,106 +445,69 @@ function localDayKey(date=new Date()){return `${date.getFullYear()}-${String(dat
 function readJson(key,fallback){try{return JSON.parse(localStorage.getItem(key)||"")||fallback;}catch{return fallback;}}
 function saveJson(key,value){localStorage.setItem(key,JSON.stringify(value));}
 function hadithHistory(){return readJson(HADITH_HISTORY_KEY,{});}
-function hadithText(payload,keys){for(const k of keys){if(typeof payload?.[k]==="string"&&payload[k].trim())return payload[k].trim();}return "";}
-function thanglishTakeaway(english){const t=english.toLowerCase();
- if(/intention|intentions|actions are judged/.test(t))return "Oru seyalai seiyumbodhu namma intention romba mukkiyam. Nalla nokkathoda seiyura seyalgalukku mukkiyathuvam irukku; adhanala namma actions-ku munnaadi intention-ai sari pannikkalaam.";
- if(/prayer|prayers|pray|salah/.test(t))return "Prayer namma daily life-la mukkiyamaana worship. Adhai regular-ah, sincerity-oda perform panna try pannanum; namma daily routine-la prayer-ku priority kuduppom.";
- if(/kindness|kind|mercy|merciful|compassion/.test(t))return "Makkal kitta kindness-um mercy-um kaattanum. Pesuradhulayum nadandhukkiradhulayum soft-ah, respectful-ah irukka indha Hadith namakku remind pannudhu.";
- if(/charity|charitable|give|spend|poor|needy/.test(t))return "Namakkitta irukkiradhula mudinja alavukku others-kku help pannuradhu mukkiyam. Charity-na money mattum illa; namma capacity-ku etha maadhiri nalladhu seiyalaam.";
- if(/knowledge|learn|teach|education/.test(t))return "Useful knowledge-ai learn pannuradhum, adhai nalladhukku use pannuradhum mukkiyam. Daily konjam konjama learn panni, therinjadha practical life-la follow pannalaam.";
- if(/anger|angry| غضب/.test(t))return "Kobam varumbodhu adhai control panna try pannanum. Immediate-ah react pannaama konjam pause eduthu, calm-ah respond pannuradhu nalladhu.";
- if(/truth|truthful|lying|lie/.test(t))return "Eppovum unmaiya pesuradhum honest-ah nadandhukkiradhum mukkiyam. Kashtamaana situation-la kooda truthfulness-ai maintain panna try pannalaam.";
- if(/parent|mother|father/.test(t))return "Parents kitta mariyadhaiyum kindness-um kaattanum. Avanga kitta nalla vaarthai pesi, namma capacity-ku etha maadhiri care pannalaam.";
- if(/neighbor|neighbour/.test(t))return "Namma pakkathula irukkura neighbours kittayum nalla muraiyila nadandhukkanum. Avangalukku disturbance kudukkaama, help thevai na support pannalaam.";
- return "Indha Hadith-oda English meaning-ai nalla gavanichu padi. Idhula irukkura guidance-ai namma daily life-la eppadi follow panna mudiyum nu yosichu, innikku oru chinna action-ah practice pannalaam.";
+function extractMcpResult(payload){
+ const result=payload?.result||payload;
+ if(result?.isError)throw new Error(result.content?.map(x=>x.text||"").join(" ")||"TamilQuranHadith returned an error.");
+ const textPart=result?.content?.find?.(x=>x.type==="text")?.text;
+ if(textPart){try{return JSON.parse(textPart);}catch{return {text:textPart};}}
+ return result?.structuredContent||result;
 }
-function normalizeOnlineHadith(raw,bookHint){const d=raw?.data||raw?.hadith||raw;const english=hadithText(d,["hadith_english","text_en","english","english_text","text"]);const arabic=hadithText(d,["hadith_arabic","text_ar","arabic","arabic_text"]);if(!english)throw new Error("Online Hadith response-la English text kidaikkala.");const book=d.book||d.collection||d.book_name||bookHint||"Hadith collection";const number=d.hadith_no||d.hadith_number||d.number||d.reference_number||d.id||"";const grade=typeof d.grade==="string"?d.grade:(d.grade?.label||d.grading?.label||"");const collectionKey=String(d.collection||d.book_key||bookHint||"bukhari").toLowerCase();const sourceUrl=d.url||d.permalink||(collectionKey.includes("muslim")?`https://sunnah.com/muslim:${number}`:`https://sunnah.com/bukhari:${number}`);return {id:String(d.id||`${book}-${number||english.slice(0,30)}`),book:String(book),number:String(number),grade:String(grade),arabic,english,thanglish:thanglishTakeaway(english),sourceUrl,sourceName:"UmmahAPI",fetchedFrom:"online"};}
-const OFFLINE_HADITHS=[
- {id:"offline-bukhari-1",book:"Sahih al-Bukhari",number:"1",arabic:"إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ",english:"Actions are judged by intentions, and every person will have what they intended.",thanglish:"Oru seyalai seiyumbodhu namma intention romba mukkiyam. Nalla nokkathoda seiyura seyalgalukku mukkiyathuvam irukku; adhanala namma actions-ku munnaadi intention-ai sari pannikkalaam.",grade:"Sahih",sourceUrl:"https://sunnah.com/bukhari:1",sourceName:"Sahih al-Bukhari",fetchedFrom:"offline"},
- {id:"offline-bukhari-13",book:"Sahih al-Bukhari",number:"13",arabic:"لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ",english:"None of you truly believes until he loves for his brother what he loves for himself.",thanglish:"Namakku enna nalladhu venumo, adhe maadhiri namma sagodhararukkum nalladhu nadakkanum nu virumbanum. Others-aiyum namma pola care pannuradhu indha Hadith-oda lesson.",grade:"Sahih",sourceUrl:"https://sunnah.com/bukhari:13",sourceName:"Sahih al-Bukhari",fetchedFrom:"offline"},
- {id:"offline-muslim-2564",book:"Sahih Muslim",number:"2564a",arabic:"إِنَّ اللَّهَ لَا يَنْظُرُ إِلَى صُوَرِكُمْ وَأَمْوَالِكُمْ وَلَكِنْ يَنْظُرُ إِلَى قُلُوبِكُمْ وَأَعْمَالِكُمْ",english:"Allah does not look at your appearance or wealth, but He looks at your hearts and deeds.",thanglish:"Velippura appearance-um wealth-um vida namma heart-um actions-um mukkiyam. Namma intention-aiyum seyalgalaiyum nalladha vechukka indha Hadith remind pannudhu.",grade:"Sahih",sourceUrl:"https://sunnah.com/muslim:2564",sourceName:"Sahih Muslim",fetchedFrom:"offline"}
-];
-async function fetchDailyHadith(){const day=new Date();const book=day.getDate()%2===0?"bukhari":"muslim";const response=await fetch(`https://ummahapi.com/api/hadith/random?collection=${book}`,{headers:{Accept:"application/json"},cache:"no-store"});if(!response.ok)throw new Error(`Hadith website response ${response.status}`);const raw=await response.json();return normalizeOnlineHadith(raw,book==="bukhari"?"Sahih al-Bukhari":"Sahih Muslim");}
+async function tamilQuranMcp(method,params={}){
+ const endpoint="https://tamililquran.com/mcp";
+ const post=async(body)=>{const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"},body:JSON.stringify(body),cache:"no-store"});if(!res.ok)throw new Error("TamilQuranHadith server response "+res.status);const raw=await res.text();if(!raw.trim())throw new Error("TamilQuranHadith returned an empty response.");if(raw.startsWith("event:")||raw.includes("\ndata:")){const data=raw.split("\n").filter(x=>x.startsWith("data:")).map(x=>x.slice(5).trim()).filter(Boolean).pop();if(!data)throw new Error("TamilQuranHadith response format invalid.");return JSON.parse(data);}return JSON.parse(raw);};
+ const init=await post({jsonrpc:"2.0",id:1,method:"initialize",params:{protocolVersion:"2025-03-26",capabilities:{},clientInfo:{name:"DailyPrayerTimes",version:"1.0"}}});
+ if(init.error)throw new Error(init.error.message||"MCP initialization failed.");
+ const reply=await post({jsonrpc:"2.0",id:2,method:"tools/call",params:{name:method,arguments:params}});
+ if(reply.error)throw new Error(reply.error.message||"TamilQuranHadith request failed.");
+ return extractMcpResult(reply);
+}
+function fieldFrom(obj,keys){for(const key of keys){const v=obj?.[key];if(typeof v==="string"&&v.trim())return v.trim();}return "";}
+function normalizeTamilQuranHadith(raw,number){
+ const d=raw?.hadith||raw?.data?.hadith||raw?.data||raw?.result||raw;
+ const arabic=fieldFrom(d,["arabic","arabic_text","text_ar","hadith_arabic","matn_arabic"]);
+ const tamil=fieldFrom(d,["tamil","tamil_text","text_ta","hadith_tamil","translation_tamil","text"]);
+ const grade=fieldFrom(d,["grade","grading","status"]);
+ const ref=d?.number||d?.hadith_number||d?.hadith_no||number;
+ if(!arabic||!tamil)throw new Error("Source-la Arabic/Tamil rendu text-um kidaikkala. Retry pannunga.");
+ return {id:"tamililquran-bukhari-"+ref,book:"Sahih al-Bukhari",number:String(ref),grade,arabic,tamil,sourceUrl:d?.url||d?.link||("https://tamililquran.com/index.php?section=hadith"),sourceName:"TamilQuranHadith",fetchedFrom:"tamililquran-online"};
+}
+async function fetchDailyHadith(){
+ const start=new Date("2020-01-01T00:00:00"),today=new Date(localDayKey()+"T00:00:00");
+ const dayIndex=Math.max(0,Math.floor((today-start)/86400000));
+ const number=(dayIndex%7563)+1;
+ const raw=await tamilQuranMcp("get_hadith",{collection:"bukhari",number,include_arabic:true});
+ return normalizeTamilQuranHadith(raw,number);
+}
 function updateHadithScore(){const history=hadithHistory(),meta=readJson(HADITH_META_KEY,{}),keys=Object.keys(history).sort();if(!meta.firstDate&&keys.length){meta.firstDate=keys[0];saveJson(HADITH_META_KEY,meta);}const first=meta.firstDate||localDayKey();const start=new Date(first+"T00:00:00"),today=new Date();today.setHours(0,0,0,0);const total=Math.max(1,Math.floor((today-start)/86400000)+1);const read=keys.filter(k=>history[k]?.readAt).length;const score=Math.round(read/total*100);$("hadithScore").textContent=score+"%";$("hadithReadDays").textContent=read;$("hadithTotalDays").textContent=total;}
 function renderHadithHistory(){const host=$("hadithHistoryList"),history=hadithHistory(),entries=Object.keys(history).sort().reverse();host.innerHTML="";if(!entries.length){host.innerHTML='<div class="hadith-empty">Your daily Hadith reading history will appear here.</div>';return;}entries.forEach(day=>{const item=history[day],row=document.createElement("div");row.className="hadith-history-row";const copy=document.createElement("div");copy.className="hadith-history-copy";const title=document.createElement("strong");title.textContent=item.hadith?.book?`${item.hadith.book}${item.hadith.number?" · No. "+item.hadith.number:""}`:"Daily Hadith";const small=document.createElement("small");small.textContent=new Date(day+"T00:00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"});copy.append(title,small);const state=document.createElement("span");state.className="hadith-read-state"+(item.readAt?"":" unread");state.textContent=item.readAt?"✓ Read":"Not read";row.append(copy,state);host.append(row);});}
-function renderDailyHadith(hadith,dayKey){const host=$("dailyHadithCard"),history=hadithHistory(),entry=history[dayKey]||{};host.innerHTML="";const date=document.createElement("div");date.className="hadith-date-label";date.textContent="TODAY · "+new Date(dayKey+"T00:00:00").toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});const ar=document.createElement("div");ar.className="hadith-arabic";ar.lang="ar";ar.textContent=hadith.arabic||"Arabic text is not available in this PDF.";const narrator=document.createElement("div");narrator.className="hadith-status";narrator.textContent=hadith.narrator?"Narrated by "+hadith.narrator:"";const en=document.createElement("div");en.className="hadith-english";en.textContent=hadith.tamil||hadith.english||"Text could not be extracted from this Hadith.";const th=document.createElement("div");th.className="hadith-thanglish";const label=document.createElement("strong");label.textContent=hadith.tamil?"Tamil translation":"Thanglish meaning & explanation";const thText=document.createElement("span");thText.textContent=hadith.thanglish||(hadith.tamil?"Indha Hadith-oda Tamil meaning-ai gavanama padichu, adhil irukkura guidance-ai daily life-la follow panna try pannunga.":thanglishTakeaway(hadith.english));th.append(label,thText);const source=document.createElement("div");source.className="hadith-source";source.textContent=hadith.fetchedFrom==="sahih-bukhari-arabic-tamil-pdf"?`Source: Sahih al-Bukhari · Hadith No. ${hadith.number} · Arabic + Tamil uploaded PDF · `:`Source: ${hadith.fetchedFrom==="sahih-bukhari-pdf"?"Sahih al-Bukhari · Volume "+hadith.volume+" · Book "+hadith.bookNo+": "+hadith.book+" · Hadith No. "+hadith.number+" · From uploaded PDF":hadith.book+(hadith.number?" · Hadith No. "+hadith.number:"")+(hadith.grade?" · "+hadith.grade:"")+(hadith.fetchedFrom==="offline"?" · Offline backup":" · Online via UmmahAPI")} · `;const link=document.createElement("a");link.href=hadith.sourceUrl||"https://sunnah.com/bukhari";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open source ↗";source.append(link);const btn=document.createElement("button");btn.className="hadith-read-btn";btn.type="button";btn.disabled=!!entry.readAt;btn.textContent=entry.readAt?"✓ Already marked as read":"Mark as Read";btn.addEventListener("click",()=>{const h=hadithHistory();h[dayKey]=h[dayKey]||{hadith};h[dayKey].hadith=hadith;h[dayKey].readAt=new Date().toISOString();saveJson(HADITH_HISTORY_KEY,h);renderDailyHadith(hadith,dayKey);renderHadithHistory();updateHadithScore();if(prayerRootHandle)syncHadithFolder().catch(err=>console.warn("Hadith folder sync failed",err));});const status=document.createElement("div");status.className="hadith-status";status.textContent=entry.readAt?`Read on ${new Date(entry.readAt).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})}`:"Hadith-ai padichu purinjukittu, mark as read pannunga.";host.append(date,ar,narrator,en,th,source,btn,status);}
-const HADITH_PDF_DB="HadithPdfLibraryV1",HADITH_PDF_STORE="corpus";
-function openHadithPdfDb(){return new Promise((resolve,reject)=>{const q=indexedDB.open(HADITH_PDF_DB,1);q.onupgradeneeded=()=>q.result.createObjectStore(HADITH_PDF_STORE);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});}
-async function hadithPdfDbAction(mode,action,value,key){const db=await openHadithPdfDb();const result=await new Promise((resolve,reject)=>{const tx=db.transaction(HADITH_PDF_STORE,mode),store=tx.objectStore(HADITH_PDF_STORE);const q=action==="all"?store.getAll():action==="get"?store.get(value):action==="put"?store.put(value,key):store.delete(value);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);tx.onerror=()=>reject(tx.error);});db.close();return result;}
-async function saveHadithCorpus(entries,name){const id="hadith-pdf-"+Date.now();await hadithPdfDbAction("readwrite","put",{id,entries,name,savedAt:Date.now()} ,id);localStorage.setItem("activeHadithPdfId",id);return id;}
-async function getHadithCorpus(){let id=localStorage.getItem("activeHadithPdfId");if(id)return await hadithPdfDbAction("readonly","get",id);const legacy=await hadithPdfDbAction("readonly","get","active");if(legacy?.entries?.length){const migratedId="hadith-pdf-legacy-"+Date.now();await hadithPdfDbAction("readwrite","put",{...legacy,id:migratedId},migratedId);await hadithPdfDbAction("readwrite","delete","active");localStorage.setItem("activeHadithPdfId",migratedId);return {...legacy,id:migratedId};}return null;}
-async function renderSavedHadithPdfs(){const host=$("savedHadithPdfList");if(!host)return;const items=(await hadithPdfDbAction("readonly","all")||[]).sort((a,b)=>b.savedAt-a.savedAt);host.innerHTML="";if(!items.length){host.innerHTML='<div class="saved-empty">No Hadith PDFs uploaded yet. Use the ＋ Hadith PDF option in the menu.</div>';return;}const activeId=localStorage.getItem("activeHadithPdfId");for(const item of items){const row=document.createElement("div");row.className="saved-pdf-row";const button=document.createElement("button");button.type="button";button.className="saved-pdf"+(item.id===activeId?" active":"");button.innerHTML='<span class="pdf-icon">📖</span><span class="pdf-name"></span>'+(item.id===activeId?'<span class="pdf-selected">✓</span>':"");button.querySelector(".pdf-name").textContent=item.name+" · "+item.entries.length.toLocaleString()+" Hadiths";button.addEventListener("click",async()=>{localStorage.setItem("activeHadithPdfId",item.id);localStorage.removeItem(HADITH_CURRENT_KEY);await renderSavedHadithPdfs();$("hadithPdfStatus").textContent="Active source: "+item.name+" · "+item.entries.length.toLocaleString()+" Hadiths";});const del=document.createElement("button");del.type="button";del.className="pdf-delete";del.textContent="×";del.title="Delete "+item.name;del.addEventListener("click",async e=>{e.stopPropagation();if(!confirm("Delete "+item.name+"?"))return;await hadithPdfDbAction("readwrite","delete",item.id);if(localStorage.getItem("activeHadithPdfId")===item.id){const remain=(await hadithPdfDbAction("readonly","all")||[]).sort((a,b)=>b.savedAt-a.savedAt);if(remain.length)localStorage.setItem("activeHadithPdfId",remain[0].id);else localStorage.removeItem("activeHadithPdfId");localStorage.removeItem(HADITH_CURRENT_KEY);}await renderSavedHadithPdfs();const active=await getHadithCorpus();$("hadithPdfStatus").textContent=active?"Active source: "+active.name:"Hadith PDF not uploaded yet.";});row.append(button,del);host.append(row);}}
-async function extractHadithCorpus(file){
- const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
- let corpus=[],englishText="";
- // First support the Arabic + Tamil book layout: each Hadith card ends with a Tamil grade label and its Hadith number.
- for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
-  const page=await pdf.getPage(pageNo),content=await page.getTextContent();
-  // Keep PDF.js text chunks close to their original order. Some Tamil fonts split
-  // words into separate glyph runs, so the grade matcher below tolerates spaces.
-  const pageText=content.items.map(x=>x.str).join(" ").replace(/[\u200e\u200f\u202a-\u202e]/g," ").replace(/\u0000/g,"");
-  // This PDF's embedded Tamil font maps some letters to NUL characters
-  // (e.g. "ஹத\u0000ஸ்", "ஸஹ\u0000ஹ்"). Remove those before matching.
-  const grades=[...pageText.matchAll(/ஹதீஸ்\s*தரம்\s*:\s*ஸஹீஹ்/gi)];
-  let segmentStart=0;
-  for(let i=0;i<grades.length;i++){
-   const grade=grades[i],segment=pageText.slice(segmentStart,grade.index);
-   const after=pageText.slice(grade.index+grade[0].length);
-   // In this book the Hadith number may be positioned after the grade label,
-   // but PDF.js can reorder it before the Arabic "Sahih" word.
-   let numberMatch=after.match(/(\d{3,5})/);
-   if(!numberMatch)numberMatch=segment.match(/(\d{3,5})\s*$/);
-   if(numberMatch){
-    const number=numberMatch[1];
-    const tamilMatches=[...segment.matchAll(/[\u0B80-\u0BFF][\s\S]*?(?=[\u0600-\u06FF]|$)/g)];
-    let tamil=segment.match(/([\u0B80-\u0BFF][\s\S]*)/);
-    let tamilText=tamil?tamil[1].replace(/[\u0600-\u06FF]+/g," ").replace(/\s+/g," ").trim():"";
-    const intro=tamilText.search(/அவர்கள்\s*(?:அறிவித்தார்கள்|கூறினார்கள்|கூறினார்|அறிவிக்கிறார்கள்)\s*:/);
-    if(intro>=0)tamilText=tamilText.slice(intro).trim();
-    else tamilText=tamilText.replace(/^.*?(?=[\u0B80-\u0BFF])/,"").trim();
-    const arabicText=segment.replace(/[\u0B80-\u0BFF]+/g," ").replace(/ஹதீஸ்|தரம்|ஸஹீஹ்/g," ").replace(/\s+/g," ").trim();
-    if(tamilText.length>=20){
-     corpus.push({id:"bukhari-ar-tamil-"+number+"-"+pageNo+"-"+i,number,book:"Sahih al-Bukhari",arabic:arabicText,tamil:tamilText,english:"",narrator:"",thanglish:"Indha Hadith-oda Tamil meaning-ai gavanama padichu, adhil irukkura guidance-ai daily life-la follow panna try pannunga.",grade:"Sahih",sourceName:"Uploaded Sahih Bukhari Arabic and Tamil PDF",sourceUrl:"https://sunnah.com/bukhari:"+number,fetchedFrom:"sahih-bukhari-arabic-tamil-pdf"});
-    }
-    const consumed=after.indexOf(numberMatch[0])+numberMatch[0].length;
-    segmentStart=grade.index+grade[0].length+consumed;
-   }
-  }
-  if(pageNo%10===0)$("hadithPdfStatus").textContent="Checking Arabic + Tamil PDF pages "+pageNo+" / "+pdf.numPages+"…";
- }
- if(corpus.length>=5)return corpus;
- // Existing English Sahih Bukhari PDF format fallback.
- for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){const page=await pdf.getPage(pageNo),content=await page.getTextContent();englishText+=content.items.map(x=>x.str).join(" ")+"\n";if(pageNo%50===0)$("hadithPdfStatus").textContent="Reading PDF pages "+pageNo+" / "+pdf.numPages+"…";}
- const pattern=/Volume\s+(\d+)\s*,\s*Book\s+(\d+)\s*,\s*Number\s+(\d+)\s*:\s*Narrated\s+([^:]{1,120}):/gi;
- const matches=[...englishText.matchAll(pattern)];
- for(let i=0;i<matches.length;i++){
-  const m=matches[i],start=m.index+m[0].length,end=i+1<matches.length?matches[i+1].index:englishText.length;
-  let narration=englishText.slice(start,end).replace(/\s+/g," ").replace(/\s+([.,;:!?])/g,"$1").trim().replace(/(?:Volume\s+\d+\s*-\s*\d+\s*\/\s*\d+).*$/i,"").trim();
-  if(narration.length<20)continue;
-  corpus.push({id:"bukhari-pdf-"+m[1]+"-"+m[2]+"-"+m[3]+"-"+i,volume:m[1],bookNo:m[2],book:"Book "+m[2],number:m[3],narrator:m[4].trim(),english:narration,arabic:"",thanglish:thanglishTakeaway(narration),grade:"Sahih",sourceName:"Uploaded Sahih al-Bukhari PDF",sourceUrl:"https://sunnah.com/bukhari:"+m[3],fetchedFrom:"sahih-bukhari-pdf"});
- }
- if(corpus.length<5)throw new Error("Indha PDF-la Arabic + Tamil Hadith format detect aagala. Text selectable-ah irukkura Sahih Bukhari PDF upload pannunga.");
- return corpus;
+function renderDailyHadith(hadith,dayKey){
+ const host=$("dailyHadithCard"),history=hadithHistory(),entry=history[dayKey]||{};host.innerHTML="";
+ const date=document.createElement("div");date.className="hadith-date-label";date.textContent="TODAY · "+new Date(dayKey+"T00:00:00").toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ const ar=document.createElement("div");ar.className="hadith-arabic";ar.lang="ar";ar.dir="rtl";ar.textContent=hadith.arabic;
+ const tamil=document.createElement("div");tamil.className="hadith-english";tamil.lang="ta";tamil.textContent=hadith.tamil;
+ const meta=document.createElement("div");meta.className="hadith-status";meta.textContent="Sahih al-Bukhari · Hadith No. "+hadith.number+(hadith.grade?" · "+hadith.grade:"");
+ const source=document.createElement("div");source.className="hadith-source";source.textContent="Source: TamilQuranHadith · ";
+ const link=document.createElement("a");link.href=hadith.sourceUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Verify source ↗";source.append(link);
+ const btn=document.createElement("button");btn.className="hadith-read-btn";btn.type="button";btn.disabled=!!entry.readAt;btn.textContent=entry.readAt?"✓ Already marked as read":"Mark as Read";
+ btn.addEventListener("click",()=>{const h=hadithHistory();h[dayKey]=h[dayKey]||{hadith};h[dayKey].hadith=hadith;h[dayKey].readAt=new Date().toISOString();saveJson(HADITH_HISTORY_KEY,h);renderDailyHadith(hadith,dayKey);renderHadithHistory();updateHadithScore();if(prayerRootHandle)syncHadithFolder().catch(err=>console.warn("Hadith folder sync failed",err));});
+ const status=document.createElement("div");status.className="hadith-status";status.textContent=entry.readAt?"Read on "+new Date(entry.readAt).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}):"Hadith-ai padichu, mark as read pannunga.";
+ host.append(date,ar,tamil,meta,source,btn,status);
 }
 async function loadDailyHadith(){
- const dayKey=localDayKey();let history=hadithHistory(),meta=readJson(HADITH_META_KEY,{});if(!meta.firstDate){meta.firstDate=dayKey;saveJson(HADITH_META_KEY,meta);}
- const cached=readJson(HADITH_CURRENT_KEY,{});
- if(cached.date===dayKey&&cached.hadith&&["sahih-bukhari-pdf","sahih-bukhari-arabic-tamil-pdf"].includes(cached.hadith.fetchedFrom)){renderDailyHadith(cached.hadith,dayKey);renderHadithHistory();updateHadithScore();return;}
- $("dailyHadithCard").innerHTML='<div class="hadith-loading">Loading today\'s Hadith…</div>';
+ const dayKey=localDayKey(),history=hadithHistory(),cached=readJson(HADITH_CURRENT_KEY,{});
+ if(cached.date===dayKey&&cached.hadith?.fetchedFrom==="tamililquran-online"){renderDailyHadith(cached.hadith,dayKey);renderHadithHistory();updateHadithScore();return;}
+ $("dailyHadithCard").innerHTML='<div class="hadith-loading">TamilQuranHadith-la irundhu Arabic + Tamil Hadith load aagudhu…</div>';
  try{
-  const saved=await getHadithCorpus();
-  if(saved?.entries?.length){
-   const start=new Date("2020-01-01T00:00:00"),today=new Date(dayKey+"T00:00:00"),dayIndex=Math.floor((today-start)/86400000);
-   const hadith=saved.entries[((dayIndex%saved.entries.length)+saved.entries.length)%saved.entries.length];
-   history[dayKey]=history[dayKey]||{};history[dayKey].hadith=hadith;saveJson(HADITH_HISTORY_KEY,history);saveJson(HADITH_CURRENT_KEY,{date:dayKey,hadith});
-   $("hadithPdfStatus").textContent=saved.name+" · "+saved.entries.length.toLocaleString()+" Hadith entries ready.";
-  }else{
-   const fallback=OFFLINE_HADITHS[new Date().getDate()%OFFLINE_HADITHS.length];
-   history[dayKey]=history[dayKey]||{};history[dayKey].hadith=fallback;saveJson(HADITH_HISTORY_KEY,history);saveJson(HADITH_CURRENT_KEY,{date:dayKey,hadith:fallback,offline:true});
-   $("hadithPdfStatus").textContent="Upload your Sahih Bukhari PDF to use it as the daily source.";
-  }
- }catch(err){console.warn("Hadith PDF load failed",err);const fallback=OFFLINE_HADITHS[new Date().getDate()%OFFLINE_HADITHS.length];history[dayKey]=history[dayKey]||{};history[dayKey].hadith=fallback;saveJson(HADITH_HISTORY_KEY,history);saveJson(HADITH_CURRENT_KEY,{date:dayKey,hadith:fallback,offline:true});}
- renderDailyHadith(history[dayKey].hadith,dayKey);renderHadithHistory();updateHadithScore();if(prayerRootHandle)syncHadithFolder().catch(err=>console.warn("Hadith folder sync failed",err));
+  const hadith=await fetchDailyHadith();
+  history[dayKey]=history[dayKey]||{};history[dayKey].hadith=hadith;saveJson(HADITH_HISTORY_KEY,history);saveJson(HADITH_CURRENT_KEY,{date:dayKey,hadith});
+  renderDailyHadith(hadith,dayKey);
+ }catch(err){
+  console.error("TamilQuranHadith online load failed",err);
+  $("dailyHadithCard").innerHTML='<div class="hadith-loading">Online Arabic + Tamil Hadith load aagala. Internet connection check pannitu Retry press pannunga.</div>';
+  const retry=document.createElement("button");retry.className="hadith-read-btn";retry.textContent="Retry";retry.addEventListener("click",()=>{localStorage.removeItem(HADITH_CURRENT_KEY);loadDailyHadith();});$("dailyHadithCard").append(retry);
+ }
+ renderHadithHistory();updateHadithScore();
+ if(prayerRootHandle)syncHadithFolder().catch(err=>console.warn("Hadith folder sync failed",err));
 }
 
 function openHadith(){closeHistory();$("fileManagerScreen").classList.remove("open");menuPanel.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");document.body.classList.add("hadith-active");$("hadithScreen").classList.add("open");$("hadithScreen").setAttribute("aria-hidden","false");$("hadithTab").classList.add("active");$("hadithTab").setAttribute("aria-current","page");$("prayerTab").classList.remove("active");$("prayerTab").removeAttribute("aria-current");loadDailyHadith();}
