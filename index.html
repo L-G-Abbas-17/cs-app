@@ -337,7 +337,7 @@ function mins(t){const m=t.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/);if(!m)return nul
 function dateKey(d){return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;}
 const COMPLETION_KEY="prayerTimesCompletedV1";
 const MISSED_REASONS_KEY="prayerMissedReasonsV1";
-const DEFAULT_MISSED_REASONS=["Overslept","Forgot","Work / Study","Travel","Illness","Emergency","Family responsibility","No suitable place","Other"]; 
+const DEFAULT_MISSED_REASONS=["Work","Emergency"]; 
 function getMissedReasons(){const saved=readJson(MISSED_REASONS_KEY,[]);return [...new Set([...DEFAULT_MISSED_REASONS,...(Array.isArray(saved)?saved:[])])];}
 function saveMissedReasons(list){localStorage.setItem(MISSED_REASONS_KEY,JSON.stringify([...new Set(list.map(x=>String(x).trim()).filter(Boolean))]));}
 function getCompletions(){try{return JSON.parse(localStorage.getItem(COMPLETION_KEY)||"{}");}catch{return {};}}
@@ -462,21 +462,23 @@ function historyPrayerRow(item){
  }else right.textContent=`Window ended ${fmtTime(item.end)}`;
  row.append(name,right);wrap.appendChild(row);
  if(item.state==="missed"){
-  const editor=document.createElement("div");editor.className="missed-reason-editor";
-  const select=document.createElement("select");select.setAttribute("aria-label","Reason for missed "+item.name);
-  select.add(new Option(item.reason||"Select a reason",""));
-  getMissedReasons().forEach(reason=>select.add(new Option(reason,reason)));
-  select.add(new Option("＋ Add new reason…","__add"));
-  if(item.reason)select.value=item.reason;
-  select.addEventListener("change",()=>{
-   if(select.value==="__add"){custom.hidden=false;custom.focus();save.hidden=false;return;}
-   custom.hidden=true;save.hidden=true;if(select.value)saveMissedPrayerReason(item.dayKey,item.name,select.value);
-  });
-  const custom=document.createElement("input");custom.className="reason-custom";custom.type="text";custom.maxLength=70;custom.placeholder="Type your new reason";custom.hidden=true;
-  const save=document.createElement("button");save.type="button";save.textContent="Add & Save";save.hidden=true;
-  save.addEventListener("click",()=>{const value=custom.value.trim();if(!value){custom.focus();return;}saveMissedPrayerReason(item.dayKey,item.name,value);});
-  editor.append(select,save,custom);wrap.append(editor);
-  if(item.reason){const label=document.createElement("small");label.className="history-reason-label";label.textContent="Reason: "+item.reason;wrap.append(label);}
+  if(item.reason){
+   const label=document.createElement("div");label.className="history-reason-label";label.textContent="Reason: "+item.reason;wrap.append(label);
+  }else{
+   const editor=document.createElement("div");editor.className="missed-reason-editor";
+   const select=document.createElement("select");select.setAttribute("aria-label","Reason for missed "+item.name);
+   select.add(new Option("Select a reason",""));
+   getMissedReasons().forEach(reason=>select.add(new Option(reason,reason)));
+   select.add(new Option("＋ Add new reason…","__add"));
+   const custom=document.createElement("input");custom.className="reason-custom";custom.type="text";custom.maxLength=70;custom.placeholder="Type your new reason";custom.hidden=true;
+   const save=document.createElement("button");save.type="button";save.textContent="Add & Save";save.hidden=true;
+   select.addEventListener("change",()=>{
+    if(select.value==="__add"){custom.hidden=false;custom.focus();save.hidden=false;return;}
+    custom.hidden=true;save.hidden=true;if(select.value)saveMissedPrayerReason(item.dayKey,item.name,select.value);
+   });
+   save.addEventListener("click",()=>{const value=custom.value.trim();if(!value){custom.focus();return;}saveMissedPrayerReason(item.dayKey,item.name,value);});
+   editor.append(select,save,custom);wrap.append(editor);
+  }
  }
  return wrap;
 }
