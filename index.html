@@ -403,7 +403,6 @@ function renderCompletedPrayers(){
   if(!activeRecords.length){host.innerHTML='<div class="history-empty">Upload or select a prayer timetable PDF to see date-wise completed and missed prayers.</div>';return;}
   const report=buildPerformance(activeRecords,new Date());
   const menuCount=$("completedCount");if(menuCount)menuCount.textContent=`${report.completed} ✓`;
-  $("historySummary").innerHTML=`<div><strong>${report.completed}</strong><span>Completed</span></div><div><strong class="missed-number">${report.missed}</strong><span>Missed</span></div><div><strong>${report.score===null?"—":report.score+"%"}</strong><span>Performance</span></div>`;
   const query=($("historySearch")?.value||"").trim().toLowerCase();
   const statusFilter=$("historyStatusFilter")?.value||"all",prayerFilter=$("historyPrayerFilter")?.value||"all",reasonFilter=$("historyReasonFilter")?.value||"all";
   refreshReasonFilterOptions();
@@ -415,7 +414,13 @@ function renderCompletedPrayers(){
     const dateText=day.date.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).toLowerCase();
     return !query||dateText.includes(query)||String(day.key).includes(query)||item.name.toLowerCase().includes(query)||item.state.includes(query)||(item.reason||"").toLowerCase().includes(query);
   })})).filter(day=>day.items.length);
-  const visibleCount=filteredDays.reduce((n,d)=>n+d.items.length,0);
+  const filteredItems=filteredDays.flatMap(day=>day.items);
+  const filteredCompleted=filteredItems.filter(item=>item.state==="completed").length;
+  const filteredMissed=filteredItems.filter(item=>item.state==="missed").length;
+  const filteredTotal=filteredCompleted+filteredMissed;
+  const filteredScore=filteredTotal?Math.round(filteredCompleted/filteredTotal*100):null;
+  const visibleCount=filteredTotal;
+  $("historySummary").innerHTML=`<div><strong>${filteredCompleted}</strong><span>Completed</span></div><div><strong class="missed-number">${filteredMissed}</strong><span>Missed</span></div><div><strong>${filteredScore===null?"—":filteredScore+"%"}</strong><span>Performance</span></div>`;
   $("historyFilterCount").textContent=`Showing ${visibleCount} of ${report.completed+report.missed} records`;
   if(!visibleCount){host.innerHTML='<div class="history-empty">No matching prayer history found. Try changing your search or filters.</div>';return;}
   host.innerHTML="";
