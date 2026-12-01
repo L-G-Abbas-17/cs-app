@@ -639,8 +639,9 @@ function updateTabIndicators(){
  }
  const prayerPending=!!currentPrayer&&!isCompleted(day,currentPrayer);
  [["prayerTab",prayerPending],["hadithTab",hadithPending],["quranTab",quranPending]].forEach(([id,pending])=>{const tab=$(id);if(tab){tab.classList.toggle("has-pending",pending);tab.setAttribute("aria-label",tab.textContent.trim()+(pending?" · pending":" · complete"));}});
+ const anyPending=prayerPending||hadithPending||quranPending;
  if("setAppBadge" in navigator&&"clearAppBadge" in navigator){
-  (prayerPending?navigator.setAppBadge(1):navigator.clearAppBadge()).catch(()=>{});
+  (anyPending?navigator.setAppBadge(1):navigator.clearAppBadge()).catch(()=>{});
  }
 }
 let tabSwipeDirection=0;
