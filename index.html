@@ -410,7 +410,7 @@ function renderCompletedPrayers(){
   const filteredDays=report.days.map(day=>({...day,items:day.items.filter(item=>{
     if(statusFilter!=="all"&&item.state!==statusFilter)return false;
     if(prayerFilter!=="all"&&item.name!==prayerFilter)return false;
-    if(reasonFilter==="__none"&&item.state==="missed"&&item.reason)return false;
+    if(reasonFilter==="__none"&&(item.state!=="missed"||item.reason))return false;
     if(reasonFilter!=="all"&&reasonFilter!=="__none"&&item.reason!==reasonFilter)return false;
     const dateText=day.date.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).toLowerCase();
     return !query||dateText.includes(query)||String(day.key).includes(query)||item.name.toLowerCase().includes(query)||item.state.includes(query)||(item.reason||"").toLowerCase().includes(query);
