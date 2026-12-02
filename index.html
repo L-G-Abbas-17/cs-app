@@ -806,8 +806,11 @@ select.addEventListener("change",loadSelected);
 $("deleteBtn").addEventListener("click",async()=>{if(!select.value)return;const id=select.value;await dbAction("readwrite","delete",id);activeRecords=[];await refreshList();});
 updatePerformance();updateTabIndicators();
 refreshList().catch(e=>{schedule.className="message error";schedule.textContent="Could not open local PDF storage: "+e.message;});
-// Refresh the highlighted prayer automatically as the device clock moves.
+// Keep countdowns moving every second; refresh prayer state and highlights once a minute.
+setInterval(updateCountdowns,1000);
 setInterval(()=>{if(activeRecords.length){render(activeRecords);updateCountdowns();updatePerformance();}updateTabIndicators();},60000);
+// Recalculate immediately when the app returns from the background.
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&activeRecords.length){render(activeRecords);updateCountdowns();updatePerformance();updateTabIndicators();}});
 let prayerNotificationsEnabled=localStorage.getItem("prayerNotificationsEnabled")==="true";
 const prayerNotificationsToggle=$("prayerNotificationsToggle"),notificationStatus=$("notificationStatus");
 prayerNotificationsToggle.checked=prayerNotificationsEnabled;
