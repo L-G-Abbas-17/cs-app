@@ -164,7 +164,7 @@ body.hadith-active #performancePanel,body.hadith-active #prayerPanel,body.hadith
 /* Header: menu, logo and app title aligned in one row */
 header{display:flex;align-items:center;text-align:left;margin:4px 0 10px;padding:0;min-height:38px}
 .menu-wrap{position:relative;left:auto;top:auto;transform:none;z-index:20;display:flex;align-items:center;gap:7px;width:100%;min-width:0}
-.menu-btn{order:3;flex:0 0 32px;width:32px;height:32px;margin-left:auto;border-radius:9px;font-size:16px;opacity:.58;transition:opacity .18s ease}.menu-btn:hover,.menu-btn[aria-expanded="true"]{opacity:.82}
+.menu-btn{order:4;flex:0 0 32px;width:32px;height:32px;margin-left:auto;border-radius:9px;font-size:16px;opacity:.58;transition:opacity .18s ease}.app-version{order:3;flex:0 0 auto;align-self:center;padding:3px 6px;border:1px solid #dcebe1;border-radius:6px;background:#f0f7f2;color:#176b4b;font-size:9px;font-weight:850;line-height:1;letter-spacing:.2px;font-variant-numeric:tabular-nums;white-space:nowrap}.menu-btn:hover,.menu-btn[aria-expanded="true"]{opacity:.82}
 .menu-panel{position:absolute;left:auto;right:0;top:42px}
 .mark{order:1;flex:0 0 28px;width:28px;height:28px;margin:0;border-radius:8px;font-size:15px;box-shadow:none}
 .header-copy{order:2;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;flex-wrap:nowrap}
@@ -233,7 +233,7 @@ h1{flex:0 0 auto;font-size:clamp(15px,3.6vw,20px);line-height:1.1;letter-spacing
 </head>
 <body>
 <main class="wrap">
-<header><button class="install-app-btn" id="installAppBtn" type="button" hidden>＋ Install app</button><div class="menu-wrap"><button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false">☰</button><div class="mark">☾</div><div class="header-copy"><h1>Daily Prayer Times</h1><p class="subtitle">Your selected prayer timetable, with live prayer status</p></div><div class="menu-panel" id="menuPanel"><div class="menu-main" id="menuMain">
+<header><button class="install-app-btn" id="installAppBtn" type="button" hidden>＋ Install app</button><div class="menu-wrap"><span class="app-version" id="appVersion" title="App version 1.20">v1.20</span><button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false">☰</button><div class="mark">☾</div><div class="header-copy"><h1>Daily Prayer Times</h1><p class="subtitle">Your selected prayer timetable, with live prayer status</p></div><div class="menu-panel" id="menuPanel"><div class="menu-main" id="menuMain">
 <div class="menu-brand"><div class="menu-brand-icon">☾</div><div><div class="menu-title">Prayer Time</div><div class="menu-subtitle">APPLICATION MENU</div></div></div>
 <div class="menu-group-label">TIMETABLE</div>
 <select id="pdfSelect" aria-label="Choose a saved PDF"><option value="">No saved PDFs yet</option></select>
